@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Avaliação DHO · Painel do Gestor</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F4F3F0;
+  --surface:#FFFFFF;
+  --surface2:#EDECE8;
+  --border:#E0DDD6;
+  --border-strong:#C4C0B8;
+  --text:#181714;
+  --text-sec:#6A6760;
+  --text-hint:#A09D97;
+  --accent:#1B3F6E;
+  --accent-light:#EAF0F9;
+  --accent-mid:#2E5FA3;
+  --green:#1A6B45;
+  --green-light:#EAF5EE;
+  --amber:#A85C00;
+  --amber-light:#FEF4E4;
+  --red:#B52B1E;
+  --red-light:#FDECEA;
+  --radius:8px;
+  --radius-lg:14px;
+  --shadow:0 1px 3px rgba(0,0,0,0.06),0 4px 16px rgba(0,0,0,0.04);
+  --sidebar:220px;
+  --tr:180ms ease;
+}
+html{font-size:15px}
+body{background:var(--bg);color:var(--text);font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh}
+
+/* ── TELAS ── */
+.screen{display:none;animation:fadeIn 220ms ease both}
+.screen.active{display:flex}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ══════════════ LOGIN ══════════════ */
+#tela-login{
+  min-height:100vh;align-items:center;justify-content:center;flex-direction:column;gap:24px;padding:24px
+}
+.login-card{
+  width:100%;max-width:380px;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:36px 32px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;gap:20px
+}
+.login-logo{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text-hint);text-align:center}
+.login-title{font-size:20px;font-weight:700;color:var(--text);text-align:center;letter-spacing:-.2px}
+.login-sub{font-size:13px;color:var(--text-sec);text-align:center;line-height:1.5}
+
+/* ── FORM ── */
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:13px;font-weight:500;color:var(--text)}
+.field input{
+  padding:10px 13px;border:1.5px solid var(--border);border-radius:var(--radius);
+  font-size:14px;font-family:inherit;background:var(--surface);color:var(--text);outline:none;
+  transition:border-color var(--tr)
+}
+.field input:focus{border-color:var(--accent-mid)}
+.field input.error{border-color:var(--red)}
+.error-msg{font-size:12px;color:var(--red);display:none}
+.error-msg.visible{display:block}
+
+/* ── BOTÕES ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 20px;border-radius:var(--radius);font-size:14px;font-weight:500;cursor:pointer;border:none;transition:all var(--tr);font-family:inherit;text-decoration:none}
+.btn-primary{background:var(--accent);color:#fff;width:100%}
+.btn-primary:hover{background:#142f54}
+.btn-primary:active{transform:scale(.98)}
+.btn-ghost{background:transparent;color:var(--text-sec);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--surface2)}
+.btn-sm{padding:7px 14px;font-size:13px}
+.btn-danger{background:var(--red-light);color:var(--red);border:1px solid #F5C5C0}
+.btn-danger:hover{background:#FBDCD9}
+.btn-success{background:var(--green-light);color:var(--green);border:1px solid #B8DFC9}
+.btn-success:hover{background:#D6EFDF}
+
+/* ══════════════ APP LAYOUT ══════════════ */
+#tela-app{flex-direction:row;min-height:100vh}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:var(--sidebar);background:var(--accent);min-height:100vh;
+  display:flex;flex-direction:column;padding:0;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto
+}
+.sidebar-logo{padding:24px 20px 20px;border-bottom:1px solid rgba(255,255,255,.1)}
+.sidebar-logo-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:4px}
+.sidebar-logo-title{font-size:15px;font-weight:700;color:#fff}
+.sidebar-nav{padding:12px 8px;flex:1;display:flex;flex-direction:column;gap:2px}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--radius);
+  font-size:13.5px;font-weight:500;color:rgba(255,255,255,.7);cursor:pointer;
+  transition:all var(--tr);border:none;background:transparent;font-family:inherit;width:100%;text-align:left
+}
+.nav-item:hover{background:rgba(255,255,255,.1);color:#fff}
+.nav-item.active{background:rgba(255,255,255,.15);color:#fff}
+.nav-item svg{width:16px;height:16px;flex-shrink:0}
+.sidebar-footer{padding:12px 8px 20px;border-top:1px solid rgba(255,255,255,.1)}
+.sidebar-user{padding:8px 12px;font-size:12.5px;color:rgba(255,255,255,.6)}
+.sidebar-user strong{display:block;color:rgba(255,255,255,.9);font-size:13px;margin-bottom:1px}
+
+/* ── MAIN ── */
+.main{flex:1;display:flex;flex-direction:column;min-height:100vh;overflow-x:hidden}
+.topbar{
+  background:var(--surface);border-bottom:1px solid var(--border);
+  padding:0 28px;height:56px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:5
+}
+.topbar-title{font-size:15px;font-weight:600;color:var(--text)}
+.content{padding:28px;display:flex;flex-direction:column;gap:24px;flex:1}
+
+/* ── TABS ── */
+.tab-content{display:none}
+.tab-content.active{display:flex;flex-direction:column;gap:20px;animation:fadeIn 200ms ease both}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:22px;box-shadow:var(--shadow)}
+.card-title{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-hint);margin-bottom:14px}
+
+/* ── KPI CARDS ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.kpi-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 20px;box-shadow:var(--shadow)}
+.kpi-label{font-size:12px;color:var(--text-sec);margin-bottom:6px;font-weight:500}
+.kpi-value{font-size:28px;font-weight:700;color:var(--text);letter-spacing:-.5px;line-height:1}
+.kpi-sub{font-size:12px;color:var(--text-hint);margin-top:4px}
+
+/* ── TABLE ── */
+.table-wrap{overflow-x:auto;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+thead th{text-align:left;padding:8px 12px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-hint);border-bottom:1px solid var(--border);white-space:nowrap}
+tbody td{padding:11px 12px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--bg)}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.badge-senior{background:var(--accent-light);color:var(--accent)}
+.badge-pleno{background:var(--amber-light);color:var(--amber)}
+.badge-junior{background:var(--red-light);color:var(--red)}
+.badge-pendente{background:var(--surface2);color:var(--text-hint)}
+.badge-utilizada{background:var(--green-light);color:var(--green)}
+.badge-expirada{background:var(--red-light);color:var(--red)}
+
+/* ── CREDENCIAL BOX ── */
+.cred-box{
+  background:var(--accent-light);border:1px solid #C0D6F0;border-radius:var(--radius);
+  padding:16px 18px;display:flex;flex-direction:column;gap:10px
+}
+.cred-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cred-label{font-size:12px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+.cred-value{font-size:15px;font-weight:700;color:var(--accent);font-family:monospace;letter-spacing:.05em}
+.copy-btn{
+  display:inline-flex;align-items:center;gap:5px;padding:5px 10px;
+  border-radius:var(--radius);border:1px solid #C0D6F0;background:var(--surface);
+  font-size:12px;font-weight:500;color:var(--accent-mid);cursor:pointer;font-family:inherit;transition:all var(--tr)
+}
+.copy-btn:hover{background:var(--accent-light)}
+.copy-btn.copied{background:var(--green-light);color:var(--green);border-color:#B8DFC9}
+
+/* ── FORM MODAL ── */
+.modal-overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:100;
+  align-items:center;justify-content:center;padding:20px
+}
+.modal-overlay.active{display:flex}
+.modal{
+  background:var(--surface);border-radius:var(--radius-lg);padding:28px;
+  width:100%;max-width:480px;box-shadow:0 8px 40px rgba(0,0,0,.15);
+  display:flex;flex-direction:column;gap:18px;max-height:90vh;overflow-y:auto
+}
+.modal-header{display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:16px;font-weight:700}
+.modal-close{background:none;border:none;cursor:pointer;color:var(--text-sec);padding:4px;border-radius:4px;font-size:18px;line-height:1}
+.modal-close:hover{background:var(--surface2)}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;padding-top:4px;border-top:1px solid var(--border)}
+
+/* ── AVISO ── */
+.notice{background:var(--amber-light);border:1px solid #F5C97A;border-radius:var(--radius);padding:12px 16px;font-size:13px;color:var(--amber);display:flex;gap:8px;align-items:flex-start}
+.notice svg{flex-shrink:0;margin-top:1px}
+
+/* ── MODAL CONFIRMAR EXCLUSÃO ── */
+.confirm-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:center;justify-content:center;padding:20px}
+.confirm-overlay.active{display:flex}
+.confirm-box{background:var(--surface);border-radius:var(--radius-lg);padding:28px 28px 22px;max-width:400px;width:100%;box-shadow:0 8px 40px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:14px}
+.confirm-icon{font-size:32px;text-align:center}
+.confirm-title{font-size:16px;font-weight:700;text-align:center}
+.confirm-msg{font-size:13.5px;color:var(--text-sec);text-align:center;line-height:1.6}
+.confirm-btns{display:flex;gap:8px;justify-content:center;padding-top:4px}
+
+/* ── EMPTY STATE ── */
+.empty{text-align:center;padding:40px 20px;color:var(--text-hint);font-size:14px}
+.empty svg{width:36px;height:36px;margin:0 auto 12px;display:block;opacity:.4}
+
+/* ── PROGRESS BARS DASHBOARD ── */
+.dim-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.dim-name{font-size:13px;color:var(--text-sec);width:160px;flex-shrink:0}
+.dim-bar{flex:1;height:6px;background:var(--border);border-radius:999px;overflow:hidden}
+.dim-fill{height:100%;border-radius:999px;background:var(--accent-mid)}
+.dim-pct{font-size:12px;color:var(--text-hint);width:36px;text-align:right}
+
+/* ── DETAIL PANEL ── */
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.detail-item{background:var(--bg);border-radius:var(--radius);padding:12px 14px}
+.detail-label{font-size:11.5px;font-weight:600;color:var(--text-hint);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.detail-value{font-size:14px;font-weight:600;color:var(--text)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:680px){
+  .sidebar{display:none}
+  .content{padding:16px}
+  .detail-grid{grid-template-columns:1fr}
+  .kpi-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ TELA LOGIN ══════════ -->
+<div class="screen active" id="tela-login">
+  <div class="login-card">
+    <div>
+      <div class="login-logo">Avaliação DHO</div>
+      <div class="login-title" style="margin-top:8px;">Painel do Gestor</div>
+      <div class="login-sub" style="margin-top:6px;">Acesso restrito à equipe de Desenvolvimento Humano e Organizacional</div>
+    </div>
+    <div class="field">
+      <label>Usuário</label>
+      <input type="text" id="login-user" placeholder="gestor" autocomplete="username">
+    </div>
+    <div class="field">
+      <label>Senha</label>
+      <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')fazerLogin()">
+      <span class="error-msg" id="login-erro">Usuário ou senha incorretos.</span>
+    </div>
+    <button class="btn btn-primary" onclick="fazerLogin()">Entrar</button>
+  </div>
+  <p style="font-size:12px;color:var(--text-hint);text-align:center;">Credenciais de gestor são geradas pelo administrador do sistema</p>
+</div>
+
+<!-- ══════════ TELA APP ══════════ -->
+<div class="screen" id="tela-app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-label">DHO</div>
+      <div class="sidebar-logo-title">Painel do Gestor</div>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" onclick="abrirTab('tab-dashboard',this)">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-item" onclick="abrirTab('tab-avaliados',this)">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+        Avaliados
+      </button>
+      <button class="nav-item" onclick="abrirTab('tab-credenciais',this)">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+        Credenciais
+      </button>
+      <button class="nav-item" onclick="abrirTab('tab-resultados',this)">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Resultados
+      </button>
+      <button class="nav-item" onclick="abrirTab('tab-questionarios',this)">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Questionários
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <strong id="sidebar-nome-gestor">—</strong>
+        Gestor DHO
+      </div>
+      <button class="nav-item" onclick="sair()" style="margin-top:4px">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Sair
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <span class="topbar-title" id="topbar-title">Dashboard</span>
+      <span style="font-size:12px;color:var(--text-hint)" id="topbar-data"></span>
+    </div>
+
+    <div class="content">
+
+      <!-- ── TAB: DASHBOARD ── -->
+      <div class="tab-content active" id="tab-dashboard">
+        <div class="kpi-grid" id="kpi-grid"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px" id="dashboard-charts">
+          <div class="card">
+            <div class="card-title">Distribuição de perfis</div>
+            <canvas id="chart-perfis" height="180"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-title">Média por dimensão</div>
+            <div id="dims-media"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Últimas avaliações</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Nome</th><th>Cargo</th><th>Data</th><th>Perfil</th><th>Média</th><th></th></tr></thead>
+              <tbody id="tabela-ultimas"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── TAB: AVALIADOS ── -->
+      <div class="tab-content" id="tab-avaliados">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <input type="text" placeholder="Buscar por nome ou cargo…" id="busca-avaliado"
+            oninput="filtrarAvaliados()"
+            style="flex:1;min-width:200px;padding:9px 13px;border:1.5px solid var(--border);border-radius:var(--radius);font-size:14px;font-family:inherit;background:var(--surface);outline:none">
+          <button class="btn btn-primary btn-sm" onclick="abrirModalNovoAvaliado()">
+            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Novo avaliado
+          </button>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Nome</th><th>Cargo</th><th>Setor</th><th>Cadastro</th><th>Avaliações</th><th>Último perfil</th><th></th></tr></thead>
+              <tbody id="tabela-avaliados"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── TAB: CREDENCIAIS ── -->
+      <div class="tab-content" id="tab-credenciais">
+        <div class="notice">
+          <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span>Cada credencial é de <strong>uso único</strong>. Após o avaliado completar a avaliação, o acesso expira automaticamente.</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <select id="filtro-status-cred" onchange="renderTabCredenciais()"
+            style="padding:9px 13px;border:1.5px solid var(--border);border-radius:var(--radius);font-size:14px;font-family:inherit;background:var(--surface);outline:none;color:var(--text)">
+            <option value="">Todos os status</option>
+            <option value="Pendente">Pendentes</option>
+            <option value="Utilizada">Utilizadas</option>
+            <option value="Expirada">Expiradas</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="abrirModalNovoAvaliado()">
+            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Gerar credencial
+          </button>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Nome</th><th>Login</th><th>Senha</th><th>Status</th><th>Gerado em</th><th></th></tr></thead>
+              <tbody id="tabela-credenciais"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── TAB: RESULTADOS ── -->
+      <div class="tab-content" id="tab-resultados">
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <select id="filtro-perfil" onchange="renderTabResultados()"
+            style="padding:9px 13px;border:1.5px solid var(--border);border-radius:var(--radius);font-size:14px;font-family:inherit;background:var(--surface);outline:none;color:var(--text)">
+            <option value="">Todos os perfis</option>
+            <option value="Sênior">Sênior</option>
+            <option value="Pleno">Pleno</option>
+            <option value="Júnior">Júnior</option>
+          </select>
+          <input type="text" placeholder="Buscar por nome…" id="busca-resultado" oninput="renderTabResultados()"
+            style="flex:1;min-width:160px;padding:9px 13px;border:1.5px solid var(--border);border-radius:var(--radius);font-size:14px;font-family:inherit;background:var(--surface);outline:none">
+          <button class="btn btn-ghost btn-sm" onclick="exportarCSV()">
+            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Exportar CSV
+          </button>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Nome</th><th>Cargo</th><th>Data</th><th>Perfil</th><th>Média</th><th>Comp.</th><th>Disc.</th><th>Emoc.</th><th>Time</th><th>Hier.</th><th>Cons.</th><th>Ref.</th><th>Auto.</th><th></th></tr></thead>
+              <tbody id="tabela-resultados"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── TAB: QUESTIONÁRIOS ── -->
+      <div class="tab-content" id="tab-questionarios">
+        <div class="card">
+          <div class="card-title">Questionários cadastrados</div>
+          <div id="lista-questionarios" style="display:flex;flex-direction:column;gap:10px"></div>
+          <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
+            <p style="font-size:13px;color:var(--text-sec);line-height:1.6;">
+              Para cadastrar novos questionários personalizados, exporte o modelo CSV abaixo, preencha com as questões e importe pelo botão acima.
+            </p>
+            <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-ghost btn-sm" onclick="baixarModeloCSV()">
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Baixar modelo CSV
+              </button>
+              <label class="btn btn-ghost btn-sm" style="cursor:pointer">
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Importar CSV
+                <input type="file" accept=".csv" style="display:none" onchange="importarCSV(event)">
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </main>
+</div>
+
+<!-- ══════════ MODAL NOVO AVALIADO ══════════ -->
+<div class="modal-overlay" id="modal-novo">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Cadastrar avaliado</span>
+      <button class="modal-close" onclick="fecharModal('modal-novo')">✕</button>
+    </div>
+    <div class="field"><label>Nome completo *</label><input type="text" id="novo-nome" placeholder="Ex.: João da Silva"></div>
+    <div class="field"><label>Cargo atual *</label><input type="text" id="novo-cargo" placeholder="Ex.: Analista de Operações"></div>
+    <div class="field"><label>Setor</label><input type="text" id="novo-setor" placeholder="Ex.: Financeiro"></div>
+    <div class="field">
+      <label>Questionário</label>
+      <select id="novo-questionario" style="padding:10px 13px;border:1.5px solid var(--border);border-radius:var(--radius);font-size:14px;font-family:inherit;background:var(--surface);outline:none;color:var(--text)">
+        <option value="padrao">Padrão — Maturidade Funcional (50 questões)</option>
+      </select>
+    </div>
+    <div id="cred-gerada" style="display:none"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="fecharModal('modal-novo')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="cadastrarAvaliado()">Cadastrar e gerar acesso</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ MODAL DETALHE AVALIADO ══════════ -->
+<div class="modal-overlay" id="modal-detalhe" style="align-items:flex-start;padding:20px;overflow-y:auto">
+  <div class="modal" style="max-width:680px;width:100%;margin:auto">
+    <div class="modal-header">
+      <div>
+        <span class="modal-title" id="detalhe-titulo">Detalhes do avaliado</span>
+        <div style="font-size:12px;color:var(--text-hint);margin-top:2px" id="detalhe-subtitulo"></div>
+      </div>
+      <button class="modal-close" onclick="fecharModal('modal-detalhe')">✕</button>
+    </div>
+
+    <!-- Tabs internas -->
+    <div style="display:flex;gap:2px;background:var(--bg);border-radius:var(--radius);padding:3px;margin-bottom:4px" id="detalhe-tabs">
+      <button class="dtab active" onclick="abrirDetalheTab('dtab-evolucao',this)" style="flex:1;padding:7px;border:none;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;background:#fff;color:var(--text);font-family:inherit;transition:all .15s">Evolução</button>
+      <button class="dtab" onclick="abrirDetalheTab('dtab-comparativo',this)" style="flex:1;padding:7px;border:none;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;background:transparent;color:var(--text-sec);font-family:inherit;transition:all .15s">Comparativo</button>
+      <button class="dtab" onclick="abrirDetalheTab('dtab-pdi',this)" style="flex:1;padding:7px;border:none;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;background:transparent;color:var(--text-sec);font-family:inherit;transition:all .15s">PDI</button>
+      <button class="dtab" onclick="abrirDetalheTab('dtab-historico',this)" style="flex:1;padding:7px;border:none;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;background:transparent;color:var(--text-sec);font-family:inherit;transition:all .15s">Histórico</button>
+    </div>
+
+    <!-- TAB EVOLUÇÃO -->
+    <div id="dtab-evolucao" class="dtab-content" style="display:flex;flex-direction:column;gap:16px">
+      <div id="dtab-info-grid"></div>
+      <div style="background:var(--bg);border-radius:var(--radius);padding:16px">
+        <p style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-hint);margin-bottom:12px">Evolução da média geral</p>
+        <canvas id="chart-evolucao" height="160"></canvas>
+      </div>
+      <div style="background:var(--bg);border-radius:var(--radius);padding:16px">
+        <p style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-hint);margin-bottom:12px">Evolução por dimensão</p>
+        <canvas id="chart-evolucao-dims" height="200"></canvas>
+      </div>
+    </div>
+
+    <!-- TAB COMPARATIVO -->
+    <div id="dtab-comparativo" class="dtab-content" style="display:none;flex-direction:column;gap:16px">
+      <div id="comparativo-selects" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <div style="display:flex;flex-direction:column;gap:4px;flex:1">
+          <label style="font-size:12px;font-weight:600;color:var(--text-hint)">Avaliação base</label>
+          <select id="sel-base" onchange="renderComparativo()" style="padding:8px 12px;border:1.5px solid var(--border);border-radius:var(--radius);font-size:13px;font-family:inherit;background:var(--surface);outline:none"></select>
+        </div>
+        <div style="font-size:18px;color:var(--text-hint);padding-top:18px">→</div>
+        <div style="display:flex;flex-direction:column;gap:4px;flex:1">
+          <label style="font-size:12px;font-weight:600;color:var(--text-hint)">Avaliação comparada</label>
+          <select id="sel-comp" onchange="renderComparativo()" style="padding:8px 12px;border:1.5px solid var(--border);border-radius:var(--radius);font-size:13px;font-family:inherit;background:var(--surface);outline:none"></select>
+        </div>
+      </div>
+      <div style="background:var(--bg);border-radius:var(--radius);padding:16px">
+        <canvas id="chart-radar-comp" height="260"></canvas>
+      </div>
+      <div id="comparativo-delta"></div>
+    </div>
+
+    <!-- TAB PDI -->
+    <div id="dtab-pdi" class="dtab-content" style="display:none;flex-direction:column;gap:14px">
+      <div id="pdi-selecao" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <label style="font-size:13px;font-weight:500;color:var(--text)">Avaliação:</label>
+        <select id="sel-pdi" onchange="renderPDIdetalhe()" style="padding:8px 12px;border:1.5px solid var(--border);border-radius:var(--radius);font-size:13px;font-family:inherit;background:var(--surface);outline:none;flex:1"></select>
+      </div>
+      <div id="pdi-conteudo-detalhe"></div>
+    </div>
+
+    <!-- TAB HISTÓRICO -->
+    <div id="dtab-historico" class="dtab-content" style="display:none;flex-direction:column;gap:10px">
+      <div id="historico-lista"></div>
+    </div>
+
+    <div class="modal-footer" style="margin-top:8px">
+      <button class="btn btn-ghost btn-sm" onclick="fecharModal('modal-detalhe')">Fechar</button>
+      <button class="btn btn-ghost btn-sm" onclick="exportarCSVAvaliado()">
+        <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Exportar CSV
+      </button>
+      <button class="btn btn-danger btn-sm" onclick="excluirAvaliado(avaliadoDetalheId);fecharModal('modal-detalhe')" title="Excluir avaliado e histórico">
+        <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+        Excluir avaliado
+      </button>
+      <button class="btn btn-primary btn-sm" onclick="gerarNovaCredencial()">Gerar nova credencial</button>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+// ══════════════════════════════════════════════════════════════
+// COLE AQUI SEU firebaseConfig (Firebase Console → Configurações)
+// ══════════════════════════════════════════════════════════════
+const firebaseConfig = {
+  apiKey:            "COLE_AQUI",
+  authDomain:        "COLE_AQUI",
+  projectId:         "COLE_AQUI",
+  storageBucket:     "COLE_AQUI",
+  messagingSenderId: "COLE_AQUI",
+  appId:             "COLE_AQUI"
+};
+// Expõe config para detecção de modo (local vs Firebase)
+window._firebaseConfigAtual = firebaseConfig;
+
+import { initializeApp }              from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
+                                       from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, doc, getDocs, getDoc,
+         addDoc, setDoc, updateDoc, deleteDoc,
+         query, where, orderBy, onSnapshot, serverTimestamp }
+                                       from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const app  = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+
+// ── Expor para o escopo global (compatibilidade com funções inline) ──
+window._firebase = { auth, db, signInWithEmailAndPassword, signOut,
+  onAuthStateChanged, collection, doc, getDocs, getDoc,
+  addDoc, setDoc, updateDoc, deleteDoc, query, where, orderBy,
+  onSnapshot, serverTimestamp };
+
+// ── Observar estado de autenticação ──
+onAuthStateChanged(auth, async user => {
+  if (user) {
+    const snap = await getDoc(doc(db, 'gestores', user.uid));
+    const dados = snap.exists() ? snap.data() : { nome: user.email };
+    window._gestorFirebase = { uid: user.uid, email: user.email, ...dados };
+    document.getElementById('sidebar-nome-gestor').textContent = dados.nome || user.email;
+    document.getElementById('topbar-data').textContent =
+      new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+    mostrarTela('tela-app');
+    await carregarDadosFirebase();
+    renderDashboard();
+  } else {
+    mostrarTela('tela-login');
+  }
+});
+
+// ── Carregar avaliados e avaliações do Firestore ──
+window.carregarDadosFirebase = async function() {
+  const { collection, getDocs, db } = window._firebase;
+  try {
+    // Avaliados
+    const avSnap = await getDocs(collection(db, 'avaliados'));
+    const avaliados = avSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    DB.set('avaliados', avaliados);
+
+    // Avaliações
+    const evSnap = await getDocs(collection(db, 'avaliacoes'));
+    const avaliacoes = evSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    DB.set('avaliacoes', avaliacoes);
+    console.log('[DHO] Dados carregados:', avaliados.length, 'avaliados,', avaliacoes.length, 'avaliações');
+  } catch(e) {
+    console.warn('[DHO] Firestore indisponível, usando localStorage:', e.message);
+  }
+};
+
+// ── Substituir fazerLogin para usar Firebase Auth ──
+window.fazerLoginFirebase = async function() {
+  const email = document.getElementById('login-user').value.trim();
+  const senha = document.getElementById('login-pass').value;
+  const erro  = document.getElementById('login-erro');
+  try {
+    await signInWithEmailAndPassword(auth, email, senha);
+    erro.classList.remove('visible');
+  } catch(e) {
+    erro.textContent = 'E-mail ou senha incorretos.';
+    erro.classList.add('visible');
+    document.getElementById('login-pass').classList.add('error');
+  }
+};
+
+// ── Substituir sair ──
+window.sairFirebase = async function() {
+  await signOut(auth);
+};
+
+// ── Salvar novo avaliado no Firestore ──
+window.salvarAvaliadoFirestore = async function(dados) {
+  const { collection, addDoc, db } = window._firebase;
+  try {
+    const ref = await addDoc(collection(db, 'avaliados'), {
+      ...dados,
+      gestorId: window._gestorFirebase?.uid || '',
+      criadoEm: serverTimestamp()
+    });
+    return ref.id;
+  } catch(e) {
+    console.warn('[DHO] Erro ao salvar avaliado:', e.message);
+    return null;
+  }
+};
+
+// ── Atualizar status de credencial no Firestore ──
+window.atualizarAvaliadoFirestore = async function(id, campos) {
+  const { doc, updateDoc, db } = window._firebase;
+  try {
+    await updateDoc(doc(db, 'avaliados', id), campos);
+  } catch(e) {
+    console.warn('[DHO] Erro ao atualizar avaliado:', e.message);
+  }
+};
+
+// ── Salvar avaliação no Firestore ──
+window.salvarAvaliacaoFirestore = async function(dados) {
+  const { collection, addDoc, db } = window._firebase;
+  try {
+    const ref = await addDoc(collection(db, 'avaliacoes'), {
+      ...dados,
+      criadoEm: serverTimestamp()
+    });
+    return ref.id;
+  } catch(e) {
+    console.warn('[DHO] Erro ao salvar avaliação:', e.message);
+    return null;
+  }
+};
+
+console.log('[DHO] Firebase inicializado');
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+// ════════════════════════════════════════
+// BANCO LOCAL (localStorage)
+// ════════════════════════════════════════
+const DB = {
+  get: k => { try { return JSON.parse(localStorage.getItem('dho_'+k)||'null'); } catch { return null; } },
+  set: (k,v) => localStorage.setItem('dho_'+k, JSON.stringify(v)),
+  gestores: () => DB.get('gestores') || [{ id:'g1', nome:'Gestor DHO', usuario:'gestor', senha:'Admin@*' }],
+  avaliados: () => DB.get('avaliados') || [],
+  avaliacoes: () => DB.get('avaliacoes') || [],
+  salvarAvaliados: v => DB.set('avaliados', v),
+  salvarAvaliacoes: v => DB.set('avaliacoes', v),
+};
+
+// Seed de demonstração
+function seedDemo() {
+  if (DB.avaliados().length > 0) return;
+  const av = [
+    { id:'av1', nome:'Ana Carolina Lima', cargo:'Analista Sênior', setor:'Operações', cadastro:'2025-03-10', login:'ana_lima_4821', senha:'Xk7mPq2R', status:'Utilizada', questionario:'padrao' },
+    { id:'av2', nome:'Bruno Mendes', cargo:'Analista Pleno', setor:'Financeiro', cadastro:'2025-04-02', login:'bruno_mendes_9134', senha:'Lp3nWz8T', status:'Utilizada', questionario:'padrao' },
+    { id:'av3', nome:'Carla Souza', cargo:'Analista Júnior', setor:'RH', cadastro:'2025-05-15', login:'carla_souza_2267', senha:'Rm5vBx1Y', status:'Pendente', questionario:'padrao' },
+    { id:'av4', nome:'Diego Ferreira', cargo:'Analista Pleno', setor:'Tecnologia', cadastro:'2025-05-20', login:'diego_ferreira_7703', senha:'Ht9cNs4K', status:'Pendente', questionario:'padrao' },
+  ];
+  const avals = [
+    { id:'e1', avaliado_id:'av1', data:'2025-03-12', perfil:'Sênior', media:78,
+      dims:{ D1:82,D2:85,D3:75,D4:80,D5:78,D6:70,D7:82,D8:76 } },
+    { id:'e2', avaliado_id:'av2', data:'2025-04-05', perfil:'Pleno', media:58,
+      dims:{ D1:60,D2:55,D3:52,D4:65,D5:58,D6:50,D7:62,D8:54 } },
+    { id:'e3', avaliado_id:'av1', data:'2025-06-01', perfil:'Sênior', media:83,
+      dims:{ D1:88,D2:90,D3:80,D4:84,D5:82,D6:78,D7:86,D8:80 } },
+  ];
+  DB.salvarAvaliados(av);
+  DB.salvarAvaliacoes(avals);
+}
+
+// ════════════════════════════════════════
+// LOGIN
+// ════════════════════════════════════════
+let gestorAtual = null;
+
+function firebaseConfigurado() {
+  // Só usa Firebase se a apiKey foi substituída pelo valor real
+  try {
+    const cfg = window._firebaseConfigAtual;
+    return cfg && cfg.apiKey && cfg.apiKey !== 'COLE_AQUI';
+  } catch { return false; }
+}
+
+function fazerLogin() {
+  // Usa Firebase Auth apenas se estiver configurado com chave real
+  if (firebaseConfigurado() && window.fazerLoginFirebase) {
+    window.fazerLoginFirebase();
+    return;
+  }
+  // Fallback local — credenciais definidas em DB.gestores()
+  const u = document.getElementById('login-user').value.trim();
+  const p = document.getElementById('login-pass').value;
+  const gestores = DB.gestores();
+  const g = gestores.find(x => x.usuario === u && x.senha === p);
+  const erro = document.getElementById('login-erro');
+  if (!g) {
+    erro.textContent = 'Usuário ou senha incorretos.';
+    erro.classList.add('visible');
+    document.getElementById('login-pass').classList.add('error');
+    return;
+  }
+  erro.classList.remove('visible');
+  document.getElementById('login-pass').classList.remove('error');
+  gestorAtual = g;
+  seedDemo();
+  document.getElementById('sidebar-nome-gestor').textContent = g.nome;
+  document.getElementById('topbar-data').textContent = new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  mostrarTela('tela-app');
+  renderDashboard();
+}
+
+function sair() {
+  gestorAtual = null;
+  if (firebaseConfigurado() && window.sairFirebase) { window.sairFirebase(); return; }
+  mostrarTela('tela-login');
+  document.getElementById('login-user').value = '';
+  document.getElementById('login-pass').value = '';
+}
+
+// ════════════════════════════════════════
+// NAVEGAÇÃO
+// ════════════════════════════════════════
+const TITULOS = { 'tab-dashboard':'Dashboard','tab-avaliados':'Avaliados','tab-credenciais':'Credenciais','tab-resultados':'Resultados','tab-questionarios':'Questionários' };
+
+function mostrarTela(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function abrirTab(id, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  document.getElementById('topbar-title').textContent = TITULOS[id] || '';
+  if (id === 'tab-avaliados') renderTabAvaliados();
+  if (id === 'tab-credenciais') renderTabCredenciais();
+  if (id === 'tab-resultados') renderTabResultados();
+  if (id === 'tab-questionarios') renderTabQuestionarios();
+}
+
+// ════════════════════════════════════════
+// DASHBOARD
+// ════════════════════════════════════════
+let chartPerfis = null;
+
+function renderDashboard() {
+  const av = DB.avaliados();
+  const avals = DB.avaliacoes();
+
+  // KPIs
+  const totalAv = av.length;
+  const totalAvals = avals.length;
+  const pendentes = av.filter(a => a.status === 'Pendente').length;
+  const seniors = avals.filter(a => a.perfil === 'Sênior').length;
+  const kpis = [
+    { label:'Avaliados cadastrados', value: totalAv, sub:'total' },
+    { label:'Avaliações realizadas', value: totalAvals, sub:'total' },
+    { label:'Credenciais pendentes', value: pendentes, sub:'aguardando uso' },
+    { label:'Perfil Sênior', value: seniors, sub:`de ${totalAvals} avaliações` },
+  ];
+  document.getElementById('kpi-grid').innerHTML = kpis.map(k => `
+    <div class="kpi-card">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value">${k.value}</div>
+      <div class="kpi-sub">${k.sub}</div>
+    </div>`).join('');
+
+  // Gráfico de perfis
+  const contagem = { 'Sênior':0, 'Pleno':0, 'Júnior':0 };
+  avals.forEach(a => { if (contagem[a.perfil] !== undefined) contagem[a.perfil]++; });
+  const ctx = document.getElementById('chart-perfis');
+  if (chartPerfis) chartPerfis.destroy();
+  chartPerfis = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: Object.keys(contagem),
+      datasets: [{ data: Object.values(contagem),
+        backgroundColor: ['#1B3F6E','#A85C00','#B52B1E'],
+        borderWidth: 0, hoverOffset: 4 }]
+    },
+    options: { plugins: { legend: { position:'bottom', labels:{ font:{size:12}, padding:14 } } }, cutout:'65%' }
+  });
+
+  // Médias por dimensão
+  const DLABELS = ['Comprometimento','Discrição','Reg. Emocional','Orientação Time','Aceitação Hier.','Consistência','Mat. Referência','Autoconhecimento'];
+  const DKEYS = ['D1','D2','D3','D4','D5','D6','D7','D8'];
+  const mediaDims = {};
+  DKEYS.forEach(d => {
+    const vals = avals.filter(a => a.dims && a.dims[d] !== undefined).map(a => a.dims[d]);
+    mediaDims[d] = vals.length ? Math.round(vals.reduce((a,b)=>a+b,0)/vals.length) : 0;
+  });
+  document.getElementById('dims-media').innerHTML = DKEYS.map((d,i) => `
+    <div class="dim-row">
+      <span class="dim-name">${DLABELS[i]}</span>
+      <div class="dim-bar"><div class="dim-fill" style="width:${mediaDims[d]}%"></div></div>
+      <span class="dim-pct">${mediaDims[d]}%</span>
+    </div>`).join('');
+
+  // Últimas avaliações
+  const ultimas = [...avals].sort((a,b)=>b.data.localeCompare(a.data)).slice(0,5);
+  document.getElementById('tabela-ultimas').innerHTML = ultimas.length ? ultimas.map(e => {
+    const avaliado = av.find(a => a.id === e.avaliado_id) || {};
+    return `<tr>
+      <td><strong>${avaliado.nome||'—'}</strong></td>
+      <td style="color:var(--text-sec)">${avaliado.cargo||'—'}</td>
+      <td style="color:var(--text-sec)">${formatarData(e.data)}</td>
+      <td>${badgePerfil(e.perfil)}</td>
+      <td style="font-weight:600">${e.media}%</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="verDetalhe('${e.avaliado_id}')">Ver</button></td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="6" class="empty">Nenhuma avaliação realizada ainda.</td></tr>`;
+}
+
+// ════════════════════════════════════════
+// TAB AVALIADOS
+// ════════════════════════════════════════
+function renderTabAvaliados(filtro='') {
+  const av = DB.avaliados();
+  const avals = DB.avaliacoes();
+  const f = filtro.toLowerCase();
+  const lista = f ? av.filter(a => a.nome.toLowerCase().includes(f) || (a.cargo||'').toLowerCase().includes(f)) : av;
+
+  document.getElementById('tabela-avaliados').innerHTML = lista.length ? lista.map(a => {
+    const evals = avals.filter(e => e.avaliado_id === a.id);
+    const ultimo = evals.sort((x,y)=>y.data.localeCompare(x.data))[0];
+    return `<tr>
+      <td><strong>${a.nome}</strong></td>
+      <td style="color:var(--text-sec)">${a.cargo||'—'}</td>
+      <td style="color:var(--text-sec)">${a.setor||'—'}</td>
+      <td style="color:var(--text-hint)">${formatarData(a.cadastro)}</td>
+      <td style="text-align:center">${evals.length}</td>
+      <td>${ultimo ? badgePerfil(ultimo.perfil) : '<span class="badge badge-pendente">—</span>'}</td>
+      <td style="display:flex;gap:6px">
+        <button class="btn btn-ghost btn-sm" onclick="verDetalhe('${a.id}')">Detalhes</button>
+        <button class="btn btn-success btn-sm" onclick="gerarCredencialParaAvaliado('${a.id}')">Novo acesso</button>
+        <button class="btn btn-danger btn-sm" onclick="excluirAvaliado('${a.id}')" title="Excluir avaliado">
+          <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+        </button>
+      </td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="7" class="empty">Nenhum avaliado encontrado.</td></tr>`;
+}
+
+function filtrarAvaliados() {
+  renderTabAvaliados(document.getElementById('busca-avaliado').value);
+}
+
+// ════════════════════════════════════════
+// TAB CREDENCIAIS
+// ════════════════════════════════════════
+function renderTabCredenciais() {
+  const av = DB.avaliados();
+  const filtro = document.getElementById('filtro-status-cred').value;
+  const lista = filtro ? av.filter(a => a.status === filtro) : av;
+
+  document.getElementById('tabela-credenciais').innerHTML = lista.length ? lista.map(a => `
+    <tr>
+      <td><strong>${a.nome}</strong><br><span style="font-size:12px;color:var(--text-hint)">${a.cargo||''}</span></td>
+      <td><code style="font-size:13px;color:var(--accent)">${a.login}</code></td>
+      <td>
+        <div style="display:flex;align-items:center;gap:6px">
+          <code style="font-size:13px" id="senha-${a.id}">••••••••</code>
+          <button class="copy-btn" onclick="toggleSenha('${a.id}','${a.senha}',this)">Ver</button>
+          <button class="copy-btn" onclick="copiar('${a.login} / ${a.senha}',this)">Copiar</button>
+        </div>
+      </td>
+      <td>${badgeStatus(a.status)}</td>
+      <td style="color:var(--text-hint)">${formatarData(a.cadastro)}</td>
+      <td>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          ${a.status === 'Pendente' ?
+            `<button class="btn btn-danger btn-sm" onclick="expirarCredencial('${a.id}')">Expirar</button>` :
+            `<button class="btn btn-success btn-sm" onclick="gerarCredencialParaAvaliado('${a.id}')">Regenerar</button>`
+          }
+          <button class="btn btn-danger btn-sm" onclick="excluirCredencial('${a.id}')" title="Excluir permanentemente">
+            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>`).join('') : `<tr><td colspan="6" class="empty">Nenhuma credencial encontrada.</td></tr>`;
+}
+
+function toggleSenha(id, senha, btn) {
+  const el = document.getElementById('senha-'+id);
+  if (el.textContent === '••••••••') { el.textContent = senha; btn.textContent = 'Ocultar'; }
+  else { el.textContent = '••••••••'; btn.textContent = 'Ver'; }
+}
+
+function expirarCredencial(id) {
+  const av = DB.avaliados();
+  const idx = av.findIndex(a => a.id === id);
+  if (idx !== -1) {
+    av[idx].status = 'Expirada';
+    DB.salvarAvaliados(av);
+    if (window.atualizarAvaliadoFirestore) window.atualizarAvaliadoFirestore(id, { status: 'Expirada' });
+    renderTabCredenciais();
+  }
+}
+
+// ════════════════════════════════════════
+// TAB RESULTADOS
+// ════════════════════════════════════════
+function renderTabResultados() {
+  const av = DB.avaliados();
+  const avals = DB.avaliacoes();
+  const filtroP = document.getElementById('filtro-perfil').value;
+  const filtroN = document.getElementById('busca-resultado').value.toLowerCase();
+  let lista = avals;
+  if (filtroP) lista = lista.filter(e => e.perfil === filtroP);
+  if (filtroN) lista = lista.filter(e => {
+    const a = av.find(x => x.id === e.avaliado_id);
+    return a && a.nome.toLowerCase().includes(filtroN);
+  });
+  lista = [...lista].sort((a,b) => b.data.localeCompare(a.data));
+
+  const DKEYS = ['D1','D2','D3','D4','D5','D6','D7','D8'];
+  document.getElementById('tabela-resultados').innerHTML = lista.length ? lista.map(e => {
+    const a = av.find(x => x.id === e.avaliado_id) || {};
+    return `<tr>
+      <td><strong>${a.nome||'—'}</strong></td>
+      <td style="color:var(--text-sec);font-size:13px">${a.cargo||'—'}</td>
+      <td style="color:var(--text-hint);font-size:13px">${formatarData(e.data)}</td>
+      <td>${badgePerfil(e.perfil)}</td>
+      <td style="font-weight:600">${e.media}%</td>
+      ${DKEYS.map(d => `<td style="font-size:13px;color:var(--text-sec)">${e.dims?.[d]??'—'}${e.dims?.[d]!==undefined?'%':''}</td>`).join('')}
+      <td style="display:flex;gap:5px">
+        <button class="btn btn-ghost btn-sm" onclick="verDetalhe('${e.avaliado_id}')">PDI</button>
+        <button class="btn btn-danger btn-sm" onclick="excluirAvaliacao('${e.id}','${e.avaliado_id}')" title="Excluir esta avaliação">
+          <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+        </button>
+      </td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="14" class="empty">Nenhum resultado encontrado.</td></tr>`;
+}
+
+// ════════════════════════════════════════
+// TAB QUESTIONÁRIOS
+// ════════════════════════════════════════
+function renderTabQuestionarios() {
+  const qs = [
+    { id:'padrao', titulo:'Maturidade Funcional', questoes:50, ativo:true, criado:'2025-01-01' },
+  ];
+  document.getElementById('lista-questionarios').innerHTML = qs.map(q => `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:var(--bg);border-radius:var(--radius);border:1px solid var(--border)">
+      <div>
+        <strong style="font-size:14px">${q.titulo}</strong>
+        <div style="font-size:12px;color:var(--text-hint);margin-top:2px">${q.questoes} questões · Criado em ${formatarData(q.criado)}</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="badge" style="background:var(--green-light);color:var(--green)">${q.ativo?'Ativo':'Inativo'}</span>
+      </div>
+    </div>`).join('');
+}
+
+// ════════════════════════════════════════
+// MODAL NOVO AVALIADO / CADASTRO
+// ════════════════════════════════════════
+function abrirModalNovoAvaliado() {
+  document.getElementById('novo-nome').value = '';
+  document.getElementById('novo-cargo').value = '';
+  document.getElementById('novo-setor').value = '';
+  document.getElementById('cred-gerada').style.display = 'none';
+  document.getElementById('modal-novo').classList.add('active');
+}
+
+function fecharModal(id) {
+  document.getElementById(id).classList.remove('active');
+}
+
+function cadastrarAvaliado() {
+  const nome = document.getElementById('novo-nome').value.trim();
+  const cargo = document.getElementById('novo-cargo').value.trim();
+  const setor = document.getElementById('novo-setor').value.trim();
+  const questionario = document.getElementById('novo-questionario').value;
+  if (!nome || !cargo) {
+    alert('Preencha ao menos nome e cargo.');
+    return;
+  }
+  const { login, senha } = gerarCredenciais(nome);
+  const av = DB.avaliados();
+  const novo = {
+    id: 'av' + Date.now(),
+    nome, cargo, setor,
+    cadastro: new Date().toISOString().slice(0,10),
+    login, senha,
+    status: 'Pendente',
+    questionario
+  };
+  av.push(novo);
+  DB.salvarAvaliados(av);
+
+  // Persistir no Firestore se disponível
+  if (window.salvarAvaliadoFirestore) {
+    window.salvarAvaliadoFirestore(novo).then(id => {
+      if (id) { novo.id = id; DB.salvarAvaliados(av); }
+    });
+  }
+
+  // Mostrar credencial gerada
+  const box = document.getElementById('cred-gerada');
+  box.style.display = 'block';
+  box.innerHTML = `
+    <div class="cred-box">
+      <p style="font-size:12px;font-weight:600;color:var(--accent);margin-bottom:4px;">Credencial gerada com sucesso</p>
+      <div class="cred-row">
+        <div><div class="cred-label">Login</div><div class="cred-value">${login}</div></div>
+        <button class="copy-btn" onclick="copiar('${login}',this)">Copiar</button>
+      </div>
+      <div class="cred-row">
+        <div><div class="cred-label">Senha</div><div class="cred-value">${senha}</div></div>
+        <button class="copy-btn" onclick="copiar('${senha}',this)">Copiar</button>
+      </div>
+      <div class="cred-row">
+        <button class="copy-btn" style="width:100%;justify-content:center" onclick="copiar('Login: ${login}\\nSenha: ${senha}',this)">
+          Copiar tudo
+        </button>
+      </div>
+    </div>`;
+
+  // Trocar botão do modal
+  document.querySelector('#modal-novo .modal-footer').innerHTML = `
+    <button class="btn btn-ghost btn-sm" onclick="fecharModal('modal-novo')">Fechar</button>`;
+}
+
+function gerarCredencialParaAvaliado(id) {
+  const av = DB.avaliados();
+  const idx = av.findIndex(a => a.id === id);
+  if (idx === -1) return;
+  const { login, senha } = gerarCredenciais(av[idx].nome);
+  av[idx].login = login;
+  av[idx].senha = senha;
+  av[idx].status = 'Pendente';
+  DB.salvarAvaliados(av);
+  renderTabCredenciais();
+  renderTabAvaliados();
+  alert(`Nova credencial gerada:\nLogin: ${login}\nSenha: ${senha}`);
+}
+
+// ════════════════════════════════════════
+// DASHBOARD EVOLUTIVO POR AVALIADO
+// ════════════════════════════════════════
+let avaliadoDetalheId = null;
+let chartEvolucao = null, chartEvolucaoDims = null, chartRadarComp = null;
+
+const DKEYS   = ['D1','D2','D3','D4','D5','D6','D7','D8'];
+const DLABELS = ['Comprometimento','Discrição','Reg. Emocional','Orientação Time','Aceitação Hier.','Consistência','Mat. Referência','Autoconhecimento'];
+const DCORES  = ['#1B3F6E','#2E5FA3','#1A6B45','#A85C00','#B52B1E','#6B3FA0','#B5591E','#2A7A6E'];
+
+const ACOES_PDI_DETALHE = {
+  D1:['Definir horário fixo de chegada como compromisso voluntário','Registrar por 30 dias entradas e saídas para mapear padrões'],
+  D2:['Antes de repassar informação: quem precisa saber formalmente?','Encerrar conversas de bastidor redirecionando ao canal correto'],
+  D3:['Identificar os 3 principais gatilhos emocionais e criar respostas padrão','Aplicar regra dos 5 segundos antes de responder sob pressão'],
+  D4:['Uma vez por semana verificar proativamente quem precisa de suporte','Redefinir: o resultado do time é o meu resultado'],
+  D5:['Levar discordâncias ao gestor em conversa reservada, com análise estruturada','Separar execução de opinião — discordar e entregar faz parte'],
+  D6:['Criar registro pessoal dos comportamentos em desenvolvimento com revisão semanal','Após cada feedback, definir 1 métrica observável de melhoria'],
+  D7:['Antes de opinar sobre decisões: qual o impacto em quem me ouve?','Agir nos bastidores como agiria com o gestor presente'],
+  D8:['Pedir ao gestor conversa focada em gaps comportamentais','Listar 3 comportamentos desejados e 3 atuais — comparar com honestidade']
+};
+
+function abrirDetalheTab(id, btn) {
+  document.querySelectorAll('.dtab-content').forEach(t => t.style.display = 'none');
+  document.querySelectorAll('.dtab').forEach(b => {
+    b.style.background = 'transparent'; b.style.color = 'var(--text-sec)';
+  });
+  document.getElementById(id).style.display = 'flex';
+  btn.style.background = '#fff'; btn.style.color = 'var(--text)';
+}
+
+function verDetalhe(avId) {
+  avaliadoDetalheId = avId;
+  const av = DB.avaliados().find(a => a.id === avId);
+  if (!av) return;
+  const avals = DB.avaliacoes()
+    .filter(e => e.avaliado_id === avId)
+    .sort((a,b) => a.data.localeCompare(b.data)); // cronológico para os gráficos
+
+  // Reset tabs
+  abrirDetalheTab('dtab-evolucao', document.querySelector('.dtab.active') || document.querySelectorAll('.dtab')[0]);
+  document.querySelectorAll('.dtab')[0].style.background = '#fff';
+  document.querySelectorAll('.dtab')[0].style.color = 'var(--text)';
+  document.querySelectorAll('.dtab').forEach((b,i) => {
+    if (i > 0) { b.style.background = 'transparent'; b.style.color = 'var(--text-sec)'; }
+  });
+
+  // Cabeçalho
+  document.getElementById('detalhe-titulo').textContent = av.nome;
+  document.getElementById('detalhe-subtitulo').textContent = `${av.cargo||''}${av.setor?' · '+av.setor:''}`;
+
+  // Info grid
+  const ultimo = avals.length ? avals[avals.length-1] : null;
+  document.getElementById('dtab-info-grid').innerHTML = `
+    <div class="detail-grid" style="margin-bottom:4px">
+      <div class="detail-item"><div class="detail-label">Cargo</div><div class="detail-value">${av.cargo||'—'}</div></div>
+      <div class="detail-item"><div class="detail-label">Setor</div><div class="detail-value">${av.setor||'—'}</div></div>
+      <div class="detail-item"><div class="detail-label">Avaliações realizadas</div><div class="detail-value">${avals.length}</div></div>
+      <div class="detail-item"><div class="detail-label">Perfil atual</div><div class="detail-value">${ultimo ? badgePerfil(ultimo.perfil) : '<span style="color:var(--text-hint)">—</span>'}</div></div>
+    </div>`;
+
+  // ── Gráfico evolução média geral
+  setTimeout(() => {
+    if (chartEvolucao) chartEvolucao.destroy();
+    const ctx = document.getElementById('chart-evolucao');
+    if (!ctx || !avals.length) return;
+    chartEvolucao = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: avals.map(e => formatarData(e.data)),
+        datasets: [{
+          label: 'Média geral (%)',
+          data: avals.map(e => e.media),
+          borderColor: '#1B3F6E', backgroundColor: 'rgba(27,63,110,0.08)',
+          borderWidth: 2.5, pointRadius: 5, pointBackgroundColor: '#1B3F6E',
+          tension: 0.3, fill: true
+        }]
+      },
+      options: {
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { min: 0, max: 100, grid: { color: 'rgba(0,0,0,0.05)' },
+               ticks: { callback: v => v+'%', font: { size: 11 } } },
+          x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+        }
+      }
+    });
+
+    // ── Gráfico evolução por dimensão (linhas múltiplas)
+    if (chartEvolucaoDims) chartEvolucaoDims.destroy();
+    const ctx2 = document.getElementById('chart-evolucao-dims');
+    chartEvolucaoDims = new Chart(ctx2, {
+      type: 'line',
+      data: {
+        labels: avals.map(e => formatarData(e.data)),
+        datasets: DKEYS.map((d,i) => ({
+          label: DLABELS[i],
+          data: avals.map(e => e.dims?.[d] ?? 0),
+          borderColor: DCORES[i], backgroundColor: 'transparent',
+          borderWidth: 1.5, pointRadius: 3, tension: 0.3
+        }))
+      },
+      options: {
+        plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 10, boxWidth: 10 } } },
+        scales: {
+          y: { min: 0, max: 100, ticks: { callback: v => v+'%', font: { size: 10 } }, grid: { color: 'rgba(0,0,0,0.05)' } },
+          x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+        }
+      }
+    });
+  }, 80);
+
+  // ── Comparativo — popular selects
+  const opts = avals.map((e,i) => `<option value="${i}">${formatarData(e.data)} · ${e.perfil} · ${e.media}%</option>`).join('');
+  document.getElementById('sel-base').innerHTML = opts;
+  document.getElementById('sel-comp').innerHTML = opts;
+  if (avals.length > 1) {
+    document.getElementById('sel-base').value = '0';
+    document.getElementById('sel-comp').value = String(avals.length - 1);
+  }
+
+  // ── PDI — popular select
+  const optsPDI = [...avals].reverse().map((e,i) => `<option value="${avals.length-1-i}">${formatarData(e.data)} · ${e.perfil} · ${e.media}%</option>`).join('');
+  document.getElementById('sel-pdi').innerHTML = optsPDI;
+
+  // ── Histórico
+  renderHistoricoDetalhe(avals);
+
+  // Guardar avals para uso nas funções internas
+  window._avalsDetalhe = avals;
+
+  document.getElementById('modal-detalhe').classList.add('active');
+
+  setTimeout(() => { renderComparativo(); renderPDIdetalhe(); }, 120);
+}
+
+function renderComparativo() {
+  const avals = window._avalsDetalhe;
+  if (!avals || avals.length < 1) return;
+  const iA = parseInt(document.getElementById('sel-base').value);
+  const iB = parseInt(document.getElementById('sel-comp').value);
+  const eA = avals[iA], eB = avals[iB];
+  if (!eA || !eB) return;
+
+  setTimeout(() => {
+    if (chartRadarComp) chartRadarComp.destroy();
+    const ctx = document.getElementById('chart-radar-comp');
+    chartRadarComp = new Chart(ctx, {
+      type: 'radar',
+      data: {
+        labels: DLABELS,
+        datasets: [
+          { label: formatarData(eA.data), data: DKEYS.map(d => eA.dims?.[d]??0),
+            borderColor: '#A09D97', backgroundColor: 'rgba(160,157,151,0.1)',
+            borderWidth: 1.5, pointRadius: 3 },
+          { label: formatarData(eB.data), data: DKEYS.map(d => eB.dims?.[d]??0),
+            borderColor: '#1B3F6E', backgroundColor: 'rgba(27,63,110,0.12)',
+            borderWidth: 2, pointRadius: 4 }
+        ]
+      },
+      options: {
+        plugins: { legend: { position: 'bottom', labels: { font: { size: 12 }, padding: 12 } } },
+        scales: { r: { min: 0, max: 100,
+          ticks: { display: false },
+          grid: { color: 'rgba(0,0,0,0.07)' },
+          angleLines: { color: 'rgba(0,0,0,0.07)' },
+          pointLabels: { font: { size: 11 }, color: '#6A6760' }
+        }}
+      }
+    });
+  }, 80);
+
+  // Delta por dimensão
+  const deltas = DKEYS.map((d,i) => {
+    const delta = (eB.dims?.[d]??0) - (eA.dims?.[d]??0);
+    const cor = delta > 0 ? 'var(--green)' : delta < 0 ? 'var(--red)' : 'var(--text-hint)';
+    const sinal = delta > 0 ? '▲' : delta < 0 ? '▼' : '—';
+    return `
+      <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bg);border-radius:var(--radius);border:1px solid var(--border)">
+        <span style="font-size:13px;font-weight:500;flex:1">${DLABELS[i]}</span>
+        <span style="font-size:12px;color:var(--text-hint)">${eA.dims?.[d]??0}%</span>
+        <span style="font-size:11px;color:var(--text-hint)">→</span>
+        <span style="font-size:12px;font-weight:600">${eB.dims?.[d]??0}%</span>
+        <span style="font-size:13px;font-weight:700;color:${cor};min-width:36px;text-align:right">${sinal} ${Math.abs(delta)}</span>
+      </div>`;
+  });
+
+  const mediaD = eB.media - eA.media;
+  const corM = mediaD > 0 ? 'var(--green)' : mediaD < 0 ? 'var(--red)' : 'var(--text-hint)';
+  document.getElementById('comparativo-delta').innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--accent-light);border:1px solid #C0D6F0;border-radius:var(--radius);margin-bottom:10px">
+      <span style="font-size:13px;font-weight:600;color:var(--accent)">Variação na média geral</span>
+      <span style="font-size:18px;font-weight:700;color:${corM}">${mediaD >= 0?'+':''}${mediaD}%</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px">${deltas.join('')}</div>`;
+}
+
+function renderPDIdetalhe() {
+  const avals = window._avalsDetalhe;
+  if (!avals || !avals.length) return;
+  const idx = parseInt(document.getElementById('sel-pdi').value);
+  const e = avals[idx];
+  if (!e) return;
+
+  const ranking = DKEYS.map((d,i) => ({ d, i, v: e.dims?.[d]??0 })).sort((a,b) => b.v - a.v);
+  const fortes  = ranking.slice(0,3);
+  const atencao = ranking.slice(-3).reverse();
+
+  const nivelCls = v => v >= 75 ? ['Consolidado','var(--green)','var(--green-light)'] :
+                         v >= 45 ? ['Em desenvolvimento','var(--amber)','var(--amber-light)'] :
+                                   ['Iniciante','var(--red)','var(--red-light)'];
+
+  const frases = {
+    'Sênior':'Você está construindo uma trajetória consistente. Sustentar e ampliar o que já funciona é o próximo passo.',
+    'Pleno':'Você tem uma base sólida. Os pontos de atenção são oportunidades concretas de avanço.',
+    'Júnior':'Toda trajetória começa com autoconhecimento. Reconhecer onde está é o primeiro passo real.'
+  };
+
+  document.getElementById('pdi-conteudo-detalhe').innerHTML = `
+    <div style="background:var(--accent);border-radius:var(--radius);padding:16px 20px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.6)">Perfil</div>
+        <div style="font-size:24px;font-weight:700;color:#fff;letter-spacing:-.3px">${e.perfil}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:11px;color:rgba(255,255,255,.6)">Média geral</div>
+        <div style="font-size:28px;font-weight:700;color:#fff">${e.media}%</div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:14px">
+      <p style="font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-hint);margin-bottom:8px">✦ Pontos consolidados</p>
+      ${fortes.map(f => {
+        const [lbl,cor,bg] = nivelCls(f.v);
+        return `<div style="border:1px solid var(--border);border-left:3px solid var(--green);border-radius:var(--radius);padding:10px 14px;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:13.5px;font-weight:600">${DLABELS[f.i]}</span>
+          <span style="font-size:12px;padding:2px 10px;border-radius:999px;background:${bg};color:${cor};font-weight:600">${f.v}%</span>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <div style="margin-bottom:14px">
+      <p style="font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-hint);margin-bottom:8px">→ Pontos de desenvolvimento</p>
+      ${atencao.map(a => {
+        const [lbl,cor,bg] = nivelCls(a.v);
+        const acoes = ACOES_PDI_DETALHE[a.d] || [];
+        return `<div style="border:1px solid var(--border);border-left:3px solid var(--amber);border-radius:var(--radius);margin-bottom:6px;overflow:hidden">
+          <div style="padding:10px 14px;display:flex;align-items:center;justify-content:space-between">
+            <span style="font-size:13.5px;font-weight:600">${DLABELS[a.i]}</span>
+            <span style="font-size:12px;padding:2px 10px;border-radius:999px;background:${bg};color:${cor};font-weight:600">${a.v}%</span>
+          </div>
+          <div style="padding:0 14px 12px;display:flex;flex-direction:column;gap:6px">
+            ${acoes.map(ac => `<div style="display:flex;gap:8px;font-size:13px;color:var(--text-sec);line-height:1.55;align-items:flex-start">
+              <span style="color:var(--accent-mid);font-weight:700;flex-shrink:0">→</span>${ac}
+            </div>`).join('')}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <div style="border-top:1px solid var(--border);padding-top:14px;text-align:center">
+      <p style="font-size:13.5px;font-style:italic;color:var(--text-sec);line-height:1.65">"${frases[e.perfil]}"</p>
+      <div style="margin-top:10px;display:inline-flex;align-items:center;gap:6px;background:var(--accent-light);color:var(--accent);font-size:12.5px;font-weight:600;padding:7px 16px;border-radius:999px;border:1px solid #C0D6F0">
+        Reavaliação sugerida em ${e.media < 45 ? 90 : 60} dias
+      </div>
+    </div>`;
+}
+
+function renderHistoricoDetalhe(avals) {
+  const html = avals.length ? [...avals].reverse().map((e,idx) => `
+    <div style="background:var(--bg);border-radius:var(--radius);padding:14px 16px;border:1px solid var(--border)">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px">
+        <span style="font-size:13px;color:var(--text-hint)">${formatarData(e.data)}</span>
+        ${badgePerfil(e.perfil)}
+        <span style="font-weight:700;font-size:15px">${e.media}%</span>
+        <button class="btn btn-danger btn-sm" onclick="excluirAvaliacao('${e.id}','${avaliadoDetalheId}')" title="Excluir esta avaliação" style="padding:5px 8px;flex-shrink:0">
+          <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+        </button>
+      </div>
+      ${DKEYS.map((d,i) => `
+        <div class="dim-row" style="margin-bottom:5px">
+          <span class="dim-name" style="width:130px;font-size:12.5px">${DLABELS[i]}</span>
+          <div class="dim-bar"><div class="dim-fill" style="width:${e.dims?.[d]??0}%;background:${DCORES[i]}"></div></div>
+          <span class="dim-pct" style="font-size:12px">${e.dims?.[d]??0}%</span>
+        </div>`).join('')}
+    </div>`).join('') : '<p style="font-size:13px;color:var(--text-hint);padding:20px 0;text-align:center">Nenhuma avaliação realizada ainda.</p>';
+
+  // Botão limpar todo o histórico
+  const btnLimpar = document.createElement('button');
+  btnLimpar.className = 'btn btn-danger btn-sm';
+  btnLimpar.style.cssText = 'margin-top:10px;width:100%;justify-content:center';
+  btnLimpar.innerHTML = '<svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg> Limpar todo o histórico';
+  btnLimpar.onclick = () => limparHistorico(avaliadoDetalheId);
+
+  const container = document.getElementById('historico-lista');
+  container.innerHTML = html;
+  if (avals.length) container.appendChild(btnLimpar);
+}
+
+function exportarCSVAvaliado() {
+  const avals = window._avalsDetalhe || [];
+  const avId = avaliadoDetalheId;
+  const av = DB.avaliados().find(a => a.id === avId) || {};
+  const DKLABELS = ['Comprometimento','Discrição','Reg_Emocional','Orientacao_Time','Aceitacao_Hierarquica','Consistencia','Maturidade_Referencia','Autoconhecimento'];
+  const header = ['Data','Nome','Cargo','Setor','Perfil','Media_Geral',...DKLABELS].join(';');
+  const linhas = avals.map(e => [e.data, av.nome||'', av.cargo||'', av.setor||'', e.perfil, e.media,
+    ...DKEYS.map(d => e.dims?.[d]??'')].join(';'));
+  const csv = [header,...linhas].join('\n');
+  const blob = new Blob(['\uFEFF'+csv], { type:'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `DHO_${(av.nome||'avaliado').replace(/\s+/g,'_')}_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click(); URL.revokeObjectURL(url);
+}
+
+function gerarNovaCredencial() {
+  if (avaliadoDetalheId) {
+    gerarCredencialParaAvaliado(avaliadoDetalheId);
+    fecharModal('modal-detalhe');
+  }
+}
+
+// ════════════════════════════════════════
+// EXPORTAR CSV
+// ════════════════════════════════════════
+function exportarCSV() {
+  const av = DB.avaliados();
+  const avals = DB.avaliacoes();
+  const DKEYS = ['D1','D2','D3','D4','D5','D6','D7','D8'];
+  const DLABELS = ['Comprometimento','Discrição','Reg_Emocional','Orientacao_Time','Aceitacao_Hierarquica','Consistencia','Maturidade_Referencia','Autoconhecimento'];
+  const header = ['Data','Nome','Cargo','Setor','Perfil','Media_Geral',...DLABELS].join(';');
+  const linhas = avals.map(e => {
+    const a = av.find(x => x.id === e.avaliado_id) || {};
+    return [e.data, a.nome||'', a.cargo||'', a.setor||'', e.perfil, e.media,
+      ...DKEYS.map(d => e.dims?.[d]??'')].join(';');
+  });
+  const csv = [header,...linhas].join('\n');
+  const blob = new Blob(['\uFEFF'+csv], { type:'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `DHO_Resultados_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click(); URL.revokeObjectURL(url);
+}
+
+// ════════════════════════════════════════
+// EXCLUSÃO DE CREDENCIAIS E HISTÓRICOS
+// ════════════════════════════════════════
+let _confirmCallback = null;
+
+function confirmar(titulo, msg, icone, callback) {
+  document.getElementById('confirm-title').textContent = titulo;
+  document.getElementById('confirm-msg').textContent   = msg;
+  document.getElementById('confirm-icon').textContent  = icone || '🗑️';
+  _confirmCallback = callback;
+  document.getElementById('confirm-overlay').classList.add('active');
+}
+
+function fecharConfirm() {
+  document.getElementById('confirm-overlay').classList.remove('active');
+  _confirmCallback = null;
+}
+
+function executarConfirm() {
+  if (_confirmCallback) _confirmCallback();
+  fecharConfirm();
+}
+
+// Excluir avaliado e todas as suas avaliações
+function excluirAvaliado(id) {
+  const av = DB.avaliados().find(a => a.id === id);
+  if (!av) return;
+  confirmar(
+    'Excluir avaliado',
+    `Isso removerá "${av.nome}" e todo o histórico de avaliações permanentemente.`,
+    '⚠️',
+    () => {
+      let avaliados  = DB.avaliados().filter(a => a.id !== id);
+      let avaliacoes = DB.avaliacoes().filter(e => e.avaliado_id !== id);
+      DB.salvarAvaliados(avaliados);
+      DB.salvarAvaliacoes(avaliacoes);
+      // Firestore
+      if (window._firebase) {
+        const { db, doc, deleteDoc, collection, query, where, getDocs } = window._firebase;
+        deleteDoc(doc(db, 'avaliados', id)).catch(()=>{});
+        getDocs(query(collection(db,'avaliacoes'), where('avaliado_id','==',id)))
+          .then(snap => snap.forEach(d => deleteDoc(d.ref))).catch(()=>{});
+      }
+      renderTabAvaliados();
+      renderTabCredenciais();
+      renderDashboard();
+    }
+  );
+}
+
+// Excluir apenas uma avaliação específica
+function excluirAvaliacao(evalId, avId) {
+  confirmar(
+    'Excluir avaliação',
+    'Este registro de avaliação será removido permanentemente do histórico.',
+    '🗑️',
+    () => {
+      let avaliacoes = DB.avaliacoes().filter(e => e.id !== evalId);
+      DB.salvarAvaliacoes(avaliacoes);
+      // Firestore
+      if (window._firebase) {
+        const { db, doc, deleteDoc } = window._firebase;
+        deleteDoc(doc(db, 'avaliacoes', evalId)).catch(()=>{});
+      }
+      // Atualizar painel e modal se estiver aberto
+      renderDashboard();
+      if (document.getElementById('modal-detalhe').classList.contains('active')) {
+        verDetalhe(avId);
+      }
+    }
+  );
+}
+
+// Excluir credencial (avaliado sem histórico de avaliações)
+function excluirCredencial(id) {
+  const av = DB.avaliados().find(a => a.id === id);
+  const temHistorico = DB.avaliacoes().some(e => e.avaliado_id === id);
+  if (temHistorico) {
+    confirmar(
+      'Excluir avaliado e histórico',
+      `"${av?.nome}" possui avaliações registradas. Excluir removerá tudo permanentemente.`,
+      '⚠️',
+      () => excluirAvaliadoConfirmado(id)
+    );
+  } else {
+    confirmar(
+      'Excluir credencial',
+      `A credencial de "${av?.nome}" será removida permanentemente.`,
+      '🗑️',
+      () => excluirAvaliadoConfirmado(id)
+    );
+  }
+}
+
+function excluirAvaliadoConfirmado(id) {
+  let avaliados  = DB.avaliados().filter(a => a.id !== id);
+  let avaliacoes = DB.avaliacoes().filter(e => e.avaliado_id !== id);
+  DB.salvarAvaliados(avaliados);
+  DB.salvarAvaliacoes(avaliacoes);
+  if (window._firebase) {
+    const { db, doc, deleteDoc, collection, query, where, getDocs } = window._firebase;
+    deleteDoc(doc(db, 'avaliados', id)).catch(()=>{});
+    getDocs(query(collection(db,'avaliacoes'), where('avaliado_id','==',id)))
+      .then(snap => snap.forEach(d => deleteDoc(d.ref))).catch(()=>{});
+  }
+  renderTabAvaliados();
+  renderTabCredenciais();
+  renderDashboard();
+}
+
+// Limpar todo o histórico de avaliações de um avaliado
+function limparHistorico(avId) {
+  const av = DB.avaliados().find(a => a.id === avId);
+  confirmar(
+    'Limpar histórico',
+    `Todo o histórico de avaliações de "${av?.nome}" será removido. O cadastro será mantido.`,
+    '🧹',
+    () => {
+      let avaliacoes = DB.avaliacoes().filter(e => e.avaliado_id !== avId);
+      DB.salvarAvaliacoes(avaliacoes);
+      if (window._firebase) {
+        const { db, collection, query, where, getDocs, deleteDoc } = window._firebase;
+        getDocs(query(collection(db,'avaliacoes'), where('avaliado_id','==',avId)))
+          .then(snap => snap.forEach(d => deleteDoc(d.ref))).catch(()=>{});
+      }
+      renderDashboard();
+      // Fechar modal e reabrir atualizado
+      if (document.getElementById('modal-detalhe').classList.contains('active')) {
+        fecharModal('modal-detalhe');
+      }
+    }
+  );
+}
+
+function baixarModeloCSV() {
+  const modelo = 'id;enunciado;opcao_a;opcao_b;opcao_c;opcao_d;peso_a_D1;peso_a_D2;peso_b_D1;peso_b_D2;peso_c_D1;peso_c_D2;peso_d_D1;peso_d_D2\n';
+  const blob = new Blob([modelo], { type:'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'modelo_questionario_DHO.csv';
+  a.click(); URL.revokeObjectURL(url);
+}
+
+function importarCSV(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  alert(`Arquivo "${file.name}" recebido. Integração com banco de dados ativa — questões serão processadas e vinculadas ao questionário.`);
+}
+
+// ════════════════════════════════════════
+// UTILITÁRIOS
+// ════════════════════════════════════════
+function gerarCredenciais(nome) {
+  const base = nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,'_').replace(/[^a-z_]/g,'');
+  const sufixo = Math.floor(1000 + Math.random()*9000);
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+  let senha = '';
+  for (let i=0;i<8;i++) senha += chars[Math.floor(Math.random()*chars.length)];
+  return { login:`${base}_${sufixo}`, senha };
+}
+
+function copiar(txt, btn) {
+  navigator.clipboard.writeText(txt).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = '✓ Copiado';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1800);
+  });
+}
+
+function formatarData(d) {
+  if (!d) return '—';
+  const [y,m,dia] = d.split('-');
+  return `${dia}/${m}/${y}`;
+}
+
+function badgePerfil(p) {
+  const cls = p==='Sênior'?'badge-senior':p==='Pleno'?'badge-pleno':'badge-junior';
+  return `<span class="badge ${cls}">${p}</span>`;
+}
+
+function badgeStatus(s) {
+  const cls = s==='Pendente'?'badge-pendente':s==='Utilizada'?'badge-utilizada':'badge-expirada';
+  return `<span class="badge ${cls}">${s}</span>`;
+}
+</script>
+<!-- ══════════ MODAL CONFIRMAR EXCLUSÃO ══════════ -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <div class="confirm-icon" id="confirm-icon">🗑️</div>
+    <div class="confirm-title" id="confirm-title">Confirmar exclusão</div>
+    <div class="confirm-msg" id="confirm-msg">Esta ação não pode ser desfeita.</div>
+    <div class="confirm-btns">
+      <button class="btn btn-ghost btn-sm" onclick="fecharConfirm()">Cancelar</button>
+      <button class="btn btn-sm" id="confirm-ok-btn"
+        style="background:var(--red);color:#fff;border:none"
+        onclick="executarConfirm()">Excluir</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

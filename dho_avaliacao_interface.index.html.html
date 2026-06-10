@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Avaliação DHO</title>
+<style>
+  /* ── RESET & BASE ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F6F3;
+    --surface: #FFFFFF;
+    --surface2: #F0EEE9;
+    --border: #E2DED6;
+    --border-strong: #C8C3B8;
+    --text: #1A1916;
+    --text-secondary: #6B6760;
+    --text-hint: #9E9A94;
+    --accent: #1F3A5F;
+    --accent-light: #EAF0F8;
+    --accent-mid: #3D6494;
+    --danger: #C0392B;
+    --danger-light: #FDF0EE;
+    --warning: #B8660A;
+    --warning-light: #FEF5E7;
+    --success: #1A6B45;
+    --success-light: #EAF5EE;
+    --radius: 10px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+    --transition: 220ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  html { font-size: 16px; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ── TIPOGRAFIA ── */
+  h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.3px; }
+  h2 { font-size: 18px; font-weight: 600; letter-spacing: -0.2px; }
+  h3 { font-size: 15px; font-weight: 600; }
+  p  { font-size: 15px; line-height: 1.65; }
+
+  /* ── LAYOUT WRAPPER ── */
+  .app {
+    width: 100%;
+    max-width: 640px;
+    padding: 0 16px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* ── TELAS ── */
+  .screen {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+    padding: 24px 0 48px;
+    gap: 20px;
+    animation: fadeIn 280ms ease both;
+  }
+  .screen.active { display: flex; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    box-shadow: var(--shadow);
+  }
+
+  /* ── BADGE DE AVISO ── */
+  .notice {
+    background: var(--accent-light);
+    border: 1px solid #C5D8F0;
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--accent);
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .notice svg { flex-shrink: 0; margin-top: 1px; }
+
+  .notice-highlight {
+    background: var(--warning-light);
+    border-color: #F5C97A;
+    color: var(--warning);
+  }
+
+  /* ── BOTÕES ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all var(--transition);
+    text-decoration: none;
+    width: 100%;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover  { background: #163050; }
+  .btn-primary:active { transform: scale(0.98); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { background: var(--surface2); }
+
+  /* ── HEADER DA AVALIAÇÃO ── */
+  .eval-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--bg);
+    padding: 16px 0 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .eval-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .questao-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    letter-spacing: 0.02em;
+  }
+
+  /* ── TIMER GERAL ── */
+  .timer-geral {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .timer-geral.urgente { color: var(--danger); border-color: #F5C0BA; background: var(--danger-light); }
+  .timer-geral svg { width: 15px; height: 15px; }
+
+  /* ── PROGRESS BAR GERAL ── */
+  .progress-bar-wrap {
+    height: 3px;
+    background: var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+    transition: width 400ms ease;
+  }
+
+  /* ── TIMER POR QUESTÃO ── */
+  .timer-questao-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .timer-questao-bar {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .timer-questao-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent-mid);
+    transition: width 1s linear, background 0.5s ease;
+  }
+  .timer-questao-fill.warn   { background: var(--warning); }
+  .timer-questao-fill.danger { background: var(--danger); }
+  .timer-questao-num {
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    color: var(--text-secondary);
+    min-width: 24px;
+    text-align: right;
+  }
+  .timer-questao-num.warn   { color: var(--warning); }
+  .timer-questao-num.danger { color: var(--danger); }
+
+  /* ── CARD DE QUESTÃO ── */
+  .questao-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 28px 24px 20px;
+    box-shadow: var(--shadow);
+    animation: slideIn 220ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(16px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  .questao-enunciado {
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--text);
+    font-weight: 500;
+    margin-bottom: 24px;
+  }
+
+  /* ── ALTERNATIVAS ── */
+  .alternativas {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .alt-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px 18px;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    text-align: left;
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: var(--text);
+    transition: all var(--transition);
+    font-family: inherit;
+    width: 100%;
+  }
+  .alt-btn:hover {
+    border-color: var(--accent-mid);
+    background: var(--accent-light);
+    color: var(--accent);
+  }
+  .alt-btn:active { transform: scale(0.99); }
+
+  .alt-btn.selected {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    color: var(--accent);
+  }
+
+  .alt-letra {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1.5px solid var(--border-strong);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: all var(--transition);
+  }
+  .alt-btn:hover .alt-letra,
+  .alt-btn.selected .alt-letra {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* ── TELA DE RESULTADO ── */
+  .perfil-destaque {
+    text-align: center;
+    padding: 32px 24px;
+    background: var(--accent);
+    border-radius: var(--radius-xl);
+    color: #fff;
+  }
+  .perfil-label { font-size: 12px; font-weight: 600; letter-spacing: 0.12em; opacity: 0.7; text-transform: uppercase; margin-bottom: 6px; }
+  .perfil-nome  { font-size: 36px; font-weight: 700; letter-spacing: -0.5px; }
+  .perfil-score { font-size: 14px; opacity: 0.75; margin-top: 4px; }
+
+  /* ── RADAR CHART ── */
+  .radar-wrap {
+    display: flex;
+    justify-content: center;
+    padding: 8px 0;
+  }
+
+  /* ── DIMENSÕES LIST ── */
+  .dim-lista { display: flex; flex-direction: column; gap: 10px; }
+  .dim-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .dim-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .dim-nome { font-size: 13.5px; font-weight: 500; color: var(--text); }
+  .dim-nivel {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .nivel-consolidado  { background: var(--success-light); color: var(--success); }
+  .nivel-desenvolvimento { background: var(--warning-light); color: var(--warning); }
+  .nivel-iniciante    { background: var(--danger-light); color: var(--danger); }
+
+  .dim-bar-wrap { height: 5px; background: var(--border); border-radius: 999px; overflow: hidden; }
+  .dim-bar-fill { height: 100%; border-radius: 999px; }
+
+  /* ── PDI ── */
+  .pdi-section { display: flex; flex-direction: column; gap: 12px; }
+  .pdi-titulo {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-hint);
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+  }
+  .pdi-item {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .pdi-item-header {
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .pdi-item-forte { border-left: 3px solid #1A6B45; }
+  .pdi-item-atencao { border-left: 3px solid #B8660A; }
+  .pdi-item-label { font-size: 14px; font-weight: 600; }
+  .pdi-item-pct { font-size: 12px; color: var(--text-secondary); }
+  .pdi-acoes {
+    padding: 0 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .pdi-acao {
+    display: flex;
+    gap: 8px;
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    line-height: 1.55;
+    align-items: flex-start;
+  }
+  .pdi-acao::before {
+    content: "→";
+    color: var(--accent-mid);
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .frase-encerramento {
+    text-align: center;
+    padding: 20px;
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    font-style: italic;
+    border-top: 1px solid var(--border);
+  }
+
+  .prazo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent-light);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid #C5D8F0;
+  }
+
+  /* ── TELA ENCERRADO ── */
+  .encerrado-card {
+    text-align: center;
+    padding: 48px 24px;
+  }
+  .encerrado-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+  }
+
+  /* ── LOGO ── */
+  .logo-top {
+    padding: 20px 0 4px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-hint);
+    text-align: center;
+  }
+
+  /* ── MOBILE ── */
+  @media (max-width: 480px) {
+    .questao-enunciado { font-size: 15px; }
+    .alt-btn { font-size: 14px; padding: 14px 14px; }
+    .perfil-nome { font-size: 28px; }
+  }
+
+  /* ── TELA LOGIN AVALIADO ── */
+  #tela-login-avaliado {
+    min-height: 100vh;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+    background: var(--bg);
+  }
+  .login-avaliado-card {
+    width: 100%;
+    max-width: 400px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 36px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07), 0 8px 32px rgba(0,0,0,0.05);
+  }
+  .login-av-logo {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--text-hint);
+    text-align: center;
+    margin-bottom: 2px;
+  }
+  .login-av-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    text-align: center;
+    letter-spacing: -.2px;
+    margin-bottom: 2px;
+  }
+  .login-av-sub {
+    font-size: 13px;
+    color: var(--text-secondary);
+    text-align: center;
+    line-height: 1.55;
+  }
+  .login-av-field { display: flex; flex-direction: column; gap: 5px; }
+  .login-av-field label { font-size: 13px; font-weight: 500; color: var(--text); }
+  .login-av-field input {
+    padding: 11px 13px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-family: inherit;
+    background: var(--surface);
+    color: var(--text);
+    outline: none;
+    transition: border-color var(--transition);
+    width: 100%;
+  }
+  .login-av-field input:focus { border-color: var(--accent-mid); }
+  .login-av-field input.error { border-color: var(--danger); }
+  .login-av-erro {
+    font-size: 12.5px;
+    color: var(--danger);
+    background: var(--danger-light);
+    border: 1px solid #F5C0BA;
+    border-radius: var(--radius);
+    padding: 9px 13px;
+    display: none;
+    line-height: 1.5;
+  }
+  .login-av-erro.visible { display: block; }
+  .login-av-spinner {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    padding: 4px 0;
+  }
+  .login-av-spinner.visible { display: flex; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner-icon {
+    width: 16px; height: 16px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="logo-top">Avaliação DHO</div>
+
+  <!-- ══════════════ TELA 0: LOGIN DO AVALIADO ══════════════ -->
+  <section class="screen active" id="tela-login-avaliado">
+    <div class="login-avaliado-card">
+      <div>
+        <div class="login-av-logo">Avaliação DHO</div>
+        <div class="login-av-title" style="margin-top:8px;">Acesso do Avaliado</div>
+        <div class="login-av-sub" style="margin-top:6px;">Insira as credenciais fornecidas pelo seu gestor para iniciar a avaliação.</div>
+      </div>
+
+      <div class="login-av-field">
+        <label>Login</label>
+        <input type="text" id="av-login" placeholder="Ex.: joao_silva_4821"
+          autocomplete="username" autocorrect="off" autocapitalize="none"
+          onkeydown="if(event.key==='Enter')document.getElementById('av-senha').focus()">
+      </div>
+      <div class="login-av-field">
+        <label>Senha</label>
+        <input type="password" id="av-senha" placeholder="••••••••"
+          autocomplete="current-password"
+          onkeydown="if(event.key==='Enter')loginAvaliado()">
+      </div>
+
+      <div class="login-av-erro" id="av-erro"></div>
+      <div class="login-av-spinner" id="av-spinner">
+        <div class="spinner-icon"></div>
+        <span>Verificando credencial…</span>
+      </div>
+
+      <button class="btn btn-primary" onclick="loginAvaliado()" id="av-btn-entrar">
+        Acessar avaliação →
+      </button>
+    </div>
+    <p style="font-size:12px;color:var(--text-hint);text-align:center;max-width:380px;">
+      Credenciais geradas pelo gestor DHO. Em caso de dúvidas, entre em contato com a sua equipe de RH.
+    </p>
+  </section>
+
+  <!-- ══════════════ TELA 1: BOAS-VINDAS ══════════════ -->
+  <section class="screen" id="tela-inicio">
+
+    <!-- Documento principal — fiel ao PDF -->
+    <div class="card" style="padding:28px 28px 24px;display:flex;flex-direction:column;gap:0;">
+
+      <!-- Cabeçalho superior: label DHO -->
+      <p style="font-size:11px;font-weight:400;letter-spacing:0.08em;text-transform:uppercase;color:#6B737F;margin-bottom:20px;">Desenvolvimento Humano e Organizacional</p>
+
+      <!-- Título principal Bold 21pt -->
+      <h1 style="font-size:26px;font-weight:700;letter-spacing:-0.4px;color:#1A1918;line-height:1.2;margin-bottom:10px;">Prontidão para a Progressão Funcional</h1>
+
+      <!-- Subtítulo cinza médio -->
+      <p style="font-size:13.5px;color:#6B737F;margin-bottom:22px;line-height:1.5;">Referência técnica, comprometimento e os sinais que a carreira envia antes da promoção</p>
+
+      <!-- Linha divisória cinza clara (como no PDF) -->
+      <div style="border-top:0.5px solid #C7CDD8;margin-bottom:22px;"></div>
+
+      <!-- Seção 1 -->
+      <p style="font-size:15px;font-weight:700;color:#1B4F8A;margin-bottom:8px;">O profissional que todos buscam — e o que isso esconde</p>
+      <p style="font-size:13.5px;color:#1A1918;line-height:1.75;margin-bottom:10px;">Em empresas de prestação de serviços, há um tipo de profissional que se destaca naturalmente: aquele que sabe. Quando o problema é difícil, é ele quem os colegas buscam. Quando o cliente pressiona, é ele quem tem a resposta. Essa posição de referência técnica tem valor real — e, ao mesmo tempo, pode criar uma armadilha silenciosa: a crença de que o conhecimento, por si só, basta para justificar o próximo passo na carreira.</p>
+      <p style="font-size:13.5px;color:#1A1918;line-height:1.75;margin-bottom:24px;">Não basta. Em posições plenas e sênior dentro de uma organização séria, o conhecimento técnico é o ponto de partida — não o critério de chegada. O que diferencia o especialista do profissional maduro é o que ele faz quando não está sendo avaliado formalmente: como chega, como sai, como fala, como ouve, o que repassa e o que retém.</p>
+
+      <!-- Seção 2 -->
+      <p style="font-size:15px;font-weight:700;color:#1B4F8A;margin-bottom:8px;">Comprometimento: o que os horários dizem sobre o profissional</p>
+      <p style="font-size:13.5px;color:#1A1918;line-height:1.75;margin-bottom:10px;">Em um ambiente sem controle de ponto formal, o comprometimento se revela de forma ainda mais clara — porque ninguém está obrigando. Chegar depois de todos e ser o primeiro a sair não é apenas uma questão de horário. É um sinal que o ambiente lê com precisão: esse profissional está presente quando precisa de algo, não quando a equipe precisa dele. Esse padrão, mantido ao longo do tempo, constrói uma reputação que nenhuma entrega técnica consegue apagar completamente.</p>
+      <p style="font-size:13.5px;color:#1A1918;line-height:1.75;margin-bottom:24px;">A disponibilidade não é sobre quantidade de horas — é sobre postura. O profissional que se coloca à disposição do time, que está presente nos momentos críticos, que não desaparece quando o ambiente fica desconfortável, comunica algo que vai além da técnica: comunica confiabilidade. E confiabilidade é um dos pilares mais valorizados em qualquer processo de progressão.</p>
+
+      <!-- Seção 3 -->
+      <p style="font-size:15px;font-weight:700;color:#1B4F8A;margin-bottom:8px;">Temperamento, conflito e o custo invisível da explosividade</p>
+      <p style="font-size:13.5px;color:#1A1918;line-height:1.75;margin-bottom:10px;">Reagir com intensidade diante de questionamentos, rebater toda diretriz antes de compreendê-la, gerar tensão entre os pares por conta de um temperamento sem filtro — esses comportamentos têm um custo que raramente aparece nas avaliações formais, mas que a organização contabiliza de outra forma: em reclamações que chegam pela lateral, em colegas que preferem contornar o profissional, em um clima que oscila conforme o humor de uma única pessoa.</p>
+      <p style="font-size:13.5px;color:#1A1918;line-height:1.75;margin-bottom:24px;">O profissional com ambição de crescimento precisa compreender que, a partir de determinado nível, ele deixa de ser apenas um executor e passa a ser um termômetro do ambiente. O time observa como ele reage sob pressão. Como trata quem discorda. Como se comporta quando a decisão não foi a que ele escolheria. Se o padrão observado é de explosividade e animosidade, esse padrão tende a se instalar no ambiente — e a gestão sabe disso.</p>
+
+      <!-- Seção 4 -->
+      <p style="font-size:15px;font-weight:700;color:#1B4F8A;margin-bottom:8px;">Fofoca, bastidores e o que a posição exige de silêncio</p>
+      <p style="font-size:13.5px;color:#1A1918;line-height:1.75;margin-bottom:10px;">Há um comportamento comum em perfis juniores que se torna incompatível à medida que o profissional avança: circular informações nos bastidores, alimentar conversas paralelas sobre decisões da empresa, comentar com os pares o que deveria ser levado ao gestor. Em um nível inicial, esses comportamentos são tolerados como parte do processo de adaptação ao ambiente corporativo. Em um perfil que pleiteia uma posição sênior, eles são eliminatórios — não formalmente, mas na prática.</p>
+      <p style="font-size:13.5px;color:#1A1918;line-height:1.75;margin-bottom:24px;">O profissional que almeja crescer precisa aprender a separar o que é informação de trabalho do que é ruído social. Comentar sobre colegas, especular sobre decisões da liderança, repassar insatisfações de forma informal — tudo isso coloca o profissional em uma posição que contradiz diretamente o que se espera de quem quer ser referência de postura, e não apenas de técnica.</p>
+
+      <!-- Seção 5 -->
+      <p style="font-size:15px;font-weight:700;color:#1B4F8A;margin-bottom:8px;">O ciclo do feedback sem conversão</p>
+      <p style="font-size:13.5px;color:#1A1918;line-height:1.75;margin-bottom:10px;">Receber feedback, reconhecer as falhas, comprometer-se com a melhoria e retornar ao padrão anterior em poucos dias — esse ciclo é um dos sinais mais claros de que o profissional ainda não tomou uma decisão genuína de mudar. Não é falta de capacidade. É falta de decisão. E essa distinção importa porque a organização aprende a ler o padrão: depois de alguns ciclos repetidos, a credibilidade do compromisso verbal vai se esvaziando, independentemente da qualidade técnica.</p>
+      <p style="font-size:13.5px;color:#1A1918;line-height:1.75;margin-bottom:24px;">Mudar comportamento tem custo real. Exige conter o impulso de rebater quando a vontade é discutir. Exige estar presente quando seria mais cômodo sair cedo. Exige escolher não circular uma informação quando todos ao redor estão comentando. Exige sustentar o novo padrão mesmo quando ninguém está formalmente observando. Esse esforço contínuo, visível no cotidiano, é o que transforma um compromisso verbal em uma progressão real.</p>
+
+      <!-- Seção 6 -->
+      <p style="font-size:15px;font-weight:700;color:#1B4F8A;margin-bottom:8px;">O que a progressão de fato avalia</p>
+      <p style="font-size:13.5px;color:#1A1918;line-height:1.75;margin-bottom:24px;">A avaliação para cargos plenos e sênior em uma empresa de perfil sério não pergunta apenas o que o profissional sabe — pergunta como ele se porta quando ninguém está olhando, como trata os pares quando está sob pressão, como reage quando discorda, e se o ambiente melhora ou piora com sua presença. O questionário a seguir foi construído para mapear exatamente esses padrões — de forma direta, sem ambiguidade. As respostas mais honestas são as que revelam onde o profissional realmente está, não onde gostaria de estar.</p>
+
+      <!-- Citação itálico — fiel ao PDF -->
+      <div style="border-top:0.5px solid #C7CDD8;padding-top:18px;">
+        <p style="font-size:13.5px;font-style:italic;color:#3B4A59;line-height:1.75;">"Comprometimento não se declara — se demonstra. Todos os dias, nos pequenos detalhes que ninguém formalmente exige, mas que a organização nunca deixa de observar."</p>
+      </div>
+
+    </div>
+
+    <!-- Aviso de não reprovação -->
+    <div class="notice notice-highlight">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span><strong>Esta avaliação não tem finalidade de reprovação.</strong> É exclusivamente um instrumento de análise e desenvolvimento individual — para ajudar você a entender onde está e como avançar.</span>
+    </div>
+
+    <!-- Instruções e formulário -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;display:flex;flex-direction:column;gap:12px;">
+      <p style="font-size:11.5px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-hint);">Como funciona</p>
+      <div style="display:flex;gap:10px;align-items:center;font-size:14px;color:var(--text-secondary);">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>50 situações profissionais · 2 alternativas cada</span>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;font-size:14px;color:var(--text-secondary);">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6M9 12h6M9 15h4"/></svg>
+        <span>30 segundos por questão · 15 minutos no total</span>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;font-size:14px;color:var(--text-secondary);">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <span>Não existe certo ou errado — responda com naturalidade</span>
+      </div>
+    </div>
+
+    <!-- Formulário -->
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <label style="font-size:14px;font-weight:500;color:var(--text);">Seu nome completo</label>
+      <input id="input-nome" type="text" placeholder="Ex.: Maria Silva" style="width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--radius);font-size:15px;font-family:inherit;background:var(--surface);color:var(--text);outline:none;transition:border-color var(--transition);" onfocus="this.style.borderColor='var(--accent-mid)'" onblur="this.style.borderColor='var(--border)'">
+      <label style="font-size:14px;font-weight:500;color:var(--text);margin-top:4px;">Cargo atual</label>
+      <input id="input-cargo" type="text" placeholder="Ex.: Analista de Operações" style="width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--radius);font-size:15px;font-family:inherit;background:var(--surface);color:var(--text);outline:none;transition:border-color var(--transition);" onfocus="this.style.borderColor='var(--accent-mid)'" onblur="this.style.borderColor='var(--border)'">
+    </div>
+
+    <button class="btn btn-primary" onclick="iniciarAvaliacao()">Iniciar avaliação →</button>
+
+  </section>
+
+  <!-- ══════════════ TELA 2: AVALIAÇÃO ══════════════ -->
+  <section class="screen" id="tela-avaliacao">
+
+    <div class="eval-header">
+      <div class="eval-meta">
+        <span class="questao-label" id="questao-label">Questão 1 de 50</span>
+        <div class="timer-geral" id="timer-geral">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span id="timer-geral-texto">15:00</span>
+        </div>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div id="questao-container"></div>
+
+  </section>
+
+  <!-- ══════════════ TELA 3: ENCERRADO POR TEMPO ══════════════ -->
+  <section class="screen" id="tela-encerrado">
+    <div class="card encerrado-card">
+      <div class="encerrado-icon">⏱</div>
+      <h2 style="margin-bottom:8px;">Tempo encerrado</h2>
+      <p style="color:var(--text-secondary);margin-bottom:24px;">O tempo da avaliação chegou ao fim. As questões não respondidas foram registradas e fazem parte da análise.</p>
+      <button class="btn btn-primary" onclick="mostrarResultado()">Ver meu resultado →</button>
+    </div>
+  </section>
+
+  <!-- ══════════════ TELA 4: RESULTADO + PDI ══════════════ -->
+  <section class="screen" id="tela-resultado">
+
+    <div class="notice">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span>Este resultado é um ponto de partida para o seu desenvolvimento, não uma avaliação definitiva sobre o seu potencial.</span>
+    </div>
+
+    <div id="perfil-destaque-wrap"></div>
+
+    <!-- Gráfico radar -->
+    <div class="card" style="padding:20px 16px;">
+      <h3 style="margin-bottom:16px;font-size:14px;font-weight:600;color:var(--text-secondary);letter-spacing:0.06em;text-transform:uppercase;">Perfil por dimensão</h3>
+      <div class="radar-wrap">
+        <canvas id="radarChart" width="320" height="280"></canvas>
+      </div>
+    </div>
+
+    <!-- Dimensões detalhadas -->
+    <div class="card" style="padding:20px 20px;">
+      <h3 style="margin-bottom:16px;font-size:14px;font-weight:600;color:var(--text-secondary);letter-spacing:0.06em;text-transform:uppercase;">Dimensões</h3>
+      <div class="dim-lista" id="dim-lista"></div>
+    </div>
+
+    <!-- PDI -->
+    <div class="card" style="padding:20px;">
+      <h3 style="margin-bottom:16px;font-size:14px;font-weight:600;color:var(--text-secondary);letter-spacing:0.06em;text-transform:uppercase;">Plano de Desenvolvimento Individual</h3>
+      <div id="pdi-conteudo" style="display:flex;flex-direction:column;gap:24px;"></div>
+    </div>
+
+    <div id="prazo-wrap" style="display:flex;justify-content:center;"></div>
+
+    <div id="frase-wrap"></div>
+
+    <button class="btn btn-ghost" onclick="window.print()">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      Salvar / Imprimir resultado
+    </button>
+
+  </section>
+
+</div>
+
+<!-- ────────── SCRIPTS ────────── -->
+<!-- Firebase SDK -->
+<script type="module">
+// ══════════════════════════════════════════════════════════════
+// COLE AQUI SEU firebaseConfig (mesmo do painel do gestor)
+// ══════════════════════════════════════════════════════════════
+const firebaseConfig = {
+  apiKey:            "COLE_AQUI",
+  authDomain:        "COLE_AQUI",
+  projectId:         "COLE_AQUI",
+  storageBucket:     "COLE_AQUI",
+  messagingSenderId: "COLE_AQUI",
+  appId:             "COLE_AQUI"
+};
+
+import { initializeApp }    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, query, where, getDocs,
+         addDoc, updateDoc, doc, serverTimestamp }
+                             from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const app = initializeApp(firebaseConfig);
+const db  = getFirestore(app);
+
+// ── Validar credencial do avaliado ──
+window.validarCredencialFirestore = async function(login, senha) {
+  try {
+    const q = query(collection(db, 'avaliados'),
+      where('login', '==', login), where('senha', '==', senha));
+    const snap = await getDocs(q);
+    if (snap.empty) return null;
+    const avDoc = snap.docs[0];
+    const dados = avDoc.data();
+    if (dados.status === 'Utilizada') return { erro: 'utilizada' };
+    if (dados.status === 'Expirada')  return { erro: 'expirada' };
+    return { id: avDoc.id, ...dados };
+  } catch(e) {
+    console.warn('[DHO] Erro ao validar credencial:', e.message);
+    return null; // fallback: sem Firebase, continua
+  }
+};
+
+// ── Marcar credencial como utilizada ──
+window.marcarCredencialUtilizada = async function(avId) {
+  try {
+    await updateDoc(doc(db, 'avaliados', avId), { status: 'Utilizada' });
+  } catch(e) {
+    console.warn('[DHO] Erro ao marcar credencial:', e.message);
+  }
+};
+
+// ── Salvar resultado da avaliação ──
+window.salvarResultadoFirestore = async function(avaliado, resultado, pdi, respostas, tempoSeg) {
+  try {
+    await addDoc(collection(db, 'avaliacoes'), {
+      avaliado_id:  avaliado.id,
+      data:         new Date().toISOString().slice(0, 10),
+      perfil:       resultado.perfilGeral || resultado.perfil,
+      media:        resultado.mediaGeral  || resultado.media,
+      dims: {
+        D1: resultado.percentualPorDimensao?.D1 ?? resultado.percentual?.D1 ?? 0,
+        D2: resultado.percentualPorDimensao?.D2 ?? resultado.percentual?.D2 ?? 0,
+        D3: resultado.percentualPorDimensao?.D3 ?? resultado.percentual?.D3 ?? 0,
+        D4: resultado.percentualPorDimensao?.D4 ?? resultado.percentual?.D4 ?? 0,
+        D5: resultado.percentualPorDimensao?.D5 ?? resultado.percentual?.D5 ?? 0,
+        D6: resultado.percentualPorDimensao?.D6 ?? resultado.percentual?.D6 ?? 0,
+        D7: resultado.percentualPorDimensao?.D7 ?? resultado.percentual?.D7 ?? 0,
+        D8: resultado.percentualPorDimensao?.D8 ?? resultado.percentual?.D8 ?? 0,
+      },
+      respostas:            respostas || [],
+      tempo_total_segundos: tempoSeg  || 0,
+      questoes_sem_resposta: resultado.naoRespondidas?.length ?? 0,
+      prazo_reavaliacao:    pdi.prazoReavaliacao || pdi.prazo,
+      criadoEm:             serverTimestamp()
+    });
+    console.log('[DHO] Resultado salvo no Firestore');
+  } catch(e) {
+    console.warn('[DHO] Erro ao salvar resultado:', e.message);
+  }
+};
+
+console.log('[DHO] Firebase avaliação inicializado');
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+
+// ════════════════════════════════════════
+// DADOS — questões e engine
+// (versão inline para single-file HTML)
+// ════════════════════════════════════════
+
+const DIMENSOES = {
+  D1: { label: "Comprometimento",         descricao: "Presença, horários e disponibilidade" },
+  D2: { label: "Discrição",               descricao: "Gestão de informação e bastidores" },
+  D3: { label: "Regulação Emocional",     descricao: "Conflito, temperamento e pressão" },
+  D4: { label: "Orientação ao Time",      descricao: "Colaboração e suporte espontâneo" },
+  D5: { label: "Aceitação Hierárquica",   descricao: "Diretrizes, discordância e canal correto" },
+  D6: { label: "Consistência",            descricao: "Ciclo de feedback e mudança real" },
+  D7: { label: "Maturidade de Referência",descricao: "Postura como modelo para os pares" },
+  D8: { label: "Autoconhecimento",        descricao: "Avaliação realista dos próprios gaps" }
+};
+
+const ACOES_PDI = {
+  D1: ["Definir horário fixo de chegada e comunicar ao gestor como compromisso voluntário","Registrar por 30 dias os horários de entrada e saída para identificar padrões"],
+  D2: ["Antes de repassar qualquer informação, perguntar: quem precisa saber disso formalmente?","Praticar encerrar conversas de bastidor redirecionando ao canal correto"],
+  D3: ["Identificar os 3 principais gatilhos emocionais e criar respostas padrão para cada","Aplicar a regra dos 5 segundos: aguardar antes de responder quando sentir pressão"],
+  D4: ["Uma vez por semana, verificar proativamente se algum colega precisa de suporte","Redefinir mentalmente: o resultado do time é o meu resultado"],
+  D5: ["Criar o hábito de levar discordâncias ao gestor em conversa reservada com análise estruturada","Separar execução de opinião: é possível discordar e executar com comprometimento"],
+  D6: ["Criar registro pessoal dos comportamentos em desenvolvimento com revisão semanal","Após cada feedback, definir 1 métrica observável de melhoria para as próximas 2 semanas"],
+  D7: ["Antes de compartilhar opinião sobre decisões, perguntar: que impacto isso tem em quem me ouve?","Agir nos bastidores como agiria se o gestor estivesse presente"],
+  D8: ["Solicitar ao gestor conversa de desenvolvimento focada em gaps comportamentais","Listar 3 comportamentos que gostaria de ter e 3 que reconhece ter hoje — comparar com honestidade"]
+};
+
+const QUESTOES = [
+  // BLOCO 1 — COMPROMETIMENTO
+  { id:"Q01", e:"Você terminou sua tarefa. O time ainda está trabalhando.",
+    opts:["Vai embora — cumpriu o combinado","Avisa que saiu e deixa o contato ligado","Pergunta ao gestor se há algo antes de ir","Fica e oferece apoio espontaneamente"],
+    p:[ {D1:0,D4:0}, {D1:1,D4:0}, {D1:2,D4:1}, {D1:3,D4:3} ] },
+
+  { id:"Q02", e:"Seu horário de chegada tem variado bastante. A empresa não tem ponto formal.",
+    opts:["O que importa é a entrega, não o horário","Chega cedo quando tem reunião","Passa a respeitar o horário — presença também é postura","Conversa com o gestor para alinhar expectativas"],
+    p:[ {D1:0,D8:0}, {D1:1,D8:1}, {D1:2,D8:2}, {D1:3,D8:3} ] },
+
+  { id:"Q03", e:"Projeto em fase crítica na sexta à tarde. Você tem compromisso pessoal.",
+    opts:["Sai no horário — o compromisso é pessoal","Avisa que sai e fica de plantão pelo celular","Pergunta qual é a situação real antes de decidir","Fica até garantir que o time está bem coberto"],
+    p:[ {D1:0,D4:0}, {D1:1,D4:1}, {D1:2,D4:2}, {D1:3,D4:3} ] },
+
+  { id:"Q04", e:"Sempre que o ambiente fica tenso, você sente vontade de sair mais cedo.",
+    opts:["Sai — todo mundo precisa de espaço às vezes","Fica, mas se isola até melhorar","Fica presente mesmo que desconfortável","Reconhece o padrão e trabalha ativamente para mudar"],
+    p:[ {D1:0,D8:0}, {D1:1,D8:1}, {D1:2,D8:2}, {D1:3,D8:3} ] },
+
+  { id:"Q05", e:"Seu colega sempre chega no horário. Você raramente chega antes dele.",
+    opts:["Não vê problema — cada um tem seu ritmo","Pensa em chegar mais cedo, mas acaba não fazendo","Percebe que isso passa uma impressão ruim","Define um horário fixo e começa a cumprir"],
+    p:[ {D1:0,D8:0}, {D1:1,D8:1}, {D1:2,D8:2}, {D1:3,D8:3} ] },
+
+  // BLOCO 2 — DISCRIÇÃO
+  { id:"Q06", e:"Um colega de outro setor quer saber sobre uma decisão interna que gerou ruído.",
+    opts:["Conta tudo — ele vai saber de qualquer jeito","Conta o essencial, mas pede sigilo","Diz que há questões em alinhamento e muda de assunto","Orienta que fale com o gestor e encerra o tema"],
+    p:[ {D2:0,D7:0}, {D2:1,D7:0}, {D2:2,D7:1}, {D2:3,D7:3} ] },
+
+  { id:"Q07", e:"Você soube de algo sobre um colega antes da comunicação oficial.",
+    opts:["Comenta com alguns de confiança","Menciona só para um colega próximo","Aguarda — informação de bastidor gera ruído","Não repassa e orienta quem sabe a fazer o mesmo"],
+    p:[ {D2:0,D7:0}, {D2:1,D7:0}, {D2:2,D7:2}, {D2:3,D7:3} ] },
+
+  { id:"Q08", e:"No almoço, a conversa deriva para críticas a uma decisão da empresa.",
+    opts:["Participa e lidera a crítica","Participa — é um espaço informal","Ouve, mas não alimenta a conversa","Muda o assunto ou sugere levar ao canal certo"],
+    p:[ {D2:0,D5:0}, {D2:1,D5:0}, {D2:2,D5:1}, {D2:3,D5:2} ] },
+
+  { id:"Q09", e:"Alguém te conta insatisfação sobre o gestor e pede sua opinião.",
+    opts:["Concorda e acrescenta outros pontos","Compartilha o que pensa honestamente","Acolhe o que a pessoa sente, mas não opina sobre o gestor","Orienta que leve formalmente ao canal correto"],
+    p:[ {D2:0,D7:0}, {D2:1,D7:0}, {D2:2,D7:2}, {D2:3,D7:3} ] },
+
+  { id:"Q10", e:"Você tem acesso a uma informação sensível. Um colega curioso pergunta diretamente.",
+    opts:["Conta — transparência é importante","Dá uma pista para não parecer que está escondendo","Diz que não pode comentar e encerra com naturalidade","Redireciona para quem tem autoridade de comunicar"],
+    p:[ {D2:0,D7:0}, {D2:1,D7:0}, {D2:2,D7:2}, {D2:3,D7:3} ] },
+
+  // BLOCO 3 — REGULAÇÃO EMOCIONAL
+  { id:"Q11", e:"Em reunião, alguém questiona sua solução com tom que você percebe como agressivo.",
+    opts:["Responde com a mesma intensidade","Rebate tecnicamente na hora, sem deixar passar","Respira, ouve até o fim, responde com calma","Ouve, agradece o ponto e propõe retomar depois"],
+    p:[ {D3:0,D5:0}, {D3:1,D5:0}, {D3:2,D5:2}, {D3:3,D5:3} ] },
+
+  { id:"Q12", e:"Uma decisão que afeta seu trabalho foi tomada sem te consultar.",
+    opts:["Demonstra a insatisfação no momento, na frente de todos","Comenta com colegas o quanto isso foi inadequado","Registra internamente e escolhe o momento certo","Solicita conversa reservada com o gestor para entender"],
+    p:[ {D3:0,D5:0}, {D3:1,D5:0}, {D3:2,D5:2}, {D3:3,D5:3} ] },
+
+  { id:"Q13", e:"Um cliente critica seu trabalho publicamente com tom elevado.",
+    opts:["Rebate — não vai deixar o trabalho ser atacado","Fica em silêncio e desabafa com o time depois","Contém a reação, ouve até o fim e propõe encaminhamentos","Agradece o feedback, valida o que for válido e propõe solução"],
+    p:[ {D3:0,D4:0}, {D3:1,D4:0}, {D3:2,D4:2}, {D3:3,D4:3} ] },
+
+  { id:"Q14", e:"Você sai de uma reunião difícil claramente abalado. Um colega pergunta como foi.",
+    opts:["Desabafa completamente — precisa processar","Fala que foi difícil e explica em detalhes","Diz que foi intenso, mas prefere conversar depois","Diz que está processando e mantém o foco no próximo passo"],
+    p:[ {D3:0,D2:0}, {D3:1,D2:1}, {D3:2,D2:2}, {D3:3,D2:3} ] },
+
+  { id:"Q15", e:"Você discordou de uma decisão e ela foi mantida mesmo assim.",
+    opts:["Executa contrariado e deixa isso claro","Executa, mas continua comentando que está errado","Executa e guarda a discordância para um momento adequado","Executa com comprometimento — discordar e entregar faz parte"],
+    p:[ {D3:0,D5:0}, {D3:1,D5:1}, {D3:2,D5:2}, {D3:3,D5:3} ] },
+
+  // BLOCO 4 — ORIENTAÇÃO AO TIME
+  { id:"Q16", e:"Você percebe que um colega está sobrecarregado e próximo do prazo.",
+    opts:["Foca no próprio trabalho — cada um tem suas responsabilidades","Comenta com outros colegas a situação dele","Pergunta se pode ajudar em algo específico","Oferece apoio direto sem esperar ser solicitado"],
+    p:[ {D4:0,D7:0}, {D4:1,D7:0}, {D4:2,D7:2}, {D4:3,D7:3} ] },
+
+  { id:"Q17", e:"Você contribuiu menos que os outros numa entrega importante.",
+    opts:["Participa da comemoração — faz parte do time","Participa, mas considera que merecia menos crédito","Reconhece internamente que precisa contribuir mais","Conversa com o gestor sobre como contribuir mais nos próximos ciclos"],
+    p:[ {D4:0,D8:0}, {D4:1,D8:1}, {D4:2,D8:2}, {D4:3,D8:3} ] },
+
+  { id:"Q18", e:"Um colega novo tem dificuldade numa tarefa que você domina.",
+    opts:["Espera ele pedir — não quer parecer intrometido","Observa de longe para ver se ele consegue","Se aproxima e oferece suporte sem esperar ser chamado","Propõe ao gestor uma sessão de apoio estruturada"],
+    p:[ {D4:0,D7:0}, {D4:1,D7:1}, {D4:2,D7:2}, {D4:3,D7:3} ] },
+
+  { id:"Q19", e:"O time está em reunião importante e você terminou sua parte.",
+    opts:["Aproveita para responder mensagens e e-mails","Permanece, mas com a atenção dividida","Mantém presença — pode surgir algo em que contribuir","Acompanha ativamente e apoia quem precisar durante a reunião"],
+    p:[ {D4:0,D1:0}, {D4:1,D1:1}, {D4:2,D1:2}, {D4:3,D1:3} ] },
+
+  { id:"Q20", e:"Alguém do time errou e o cliente percebeu. O grupo está tenso.",
+    opts:["Fica quieto — não é seu problema","Aguarda o gestor agir","Busca contribuir com uma solução, independente de quem errou","Toma frente junto ao colega para resolver e aprender com o episódio"],
+    p:[ {D4:0,D7:0}, {D4:1,D7:1}, {D4:2,D7:2}, {D4:3,D7:3} ] },
+
+  // BLOCO 5 — ACEITAÇÃO HIERÁRQUICA
+  { id:"Q21", e:"Seu gestor toma uma decisão técnica que você considera equivocada.",
+    opts:["Faz do seu jeito — o resultado vai mostrar quem estava certo","Executa, mas comenta com colegas que discorda","Solicita espaço reservado para apresentar sua análise","Apresenta a análise, alinha e executa o que for decidido"],
+    p:[ {D5:0,D8:0}, {D5:1,D8:0}, {D5:2,D8:2}, {D5:3,D8:3} ] },
+
+  { id:"Q22", e:"Nova diretriz operacional chega sem muita explicação.",
+    opts:["Ignora até entender melhor","Segue parcialmente, adaptando o que acha errado","Segue e busca entender o contexto depois","Segue e pede espaço para entender o racional antes da próxima"],
+    p:[ {D5:0,D8:0}, {D5:1,D8:0}, {D5:2,D8:2}, {D5:3,D8:3} ] },
+
+  { id:"Q23", e:"Você discordou do gestor e ele manteve a posição. O time te pergunta o que achou.",
+    opts:["Compartilha abertamente que discordou","Diz que tem reservas, mas que vai seguir","Diz que a decisão foi tomada e que o time deve avançar","Reforça a decisão com o time e guarda a divergência para o canal correto"],
+    p:[ {D5:0,D2:0}, {D5:1,D2:1}, {D5:2,D2:2}, {D5:3,D2:3} ] },
+
+  { id:"Q24", e:"Dois colegas discutem contra uma decisão da gestão. Você concorda com eles.",
+    opts:["Entra na discussão — a gestão precisa saber","Ouve e acena concordando","Ouve, mas orienta que levem ao gestor","Encerra o debate e propõe que o tema seja levado formalmente"],
+    p:[ {D5:0,D2:0}, {D5:1,D2:0}, {D5:2,D2:2}, {D5:3,D2:3} ] },
+
+  { id:"Q25", e:"Você foi contra uma decisão e ela se mostrou correta depois.",
+    opts:["Não comenta — o passado ficou no passado","Reconhece internamente, mas evita o assunto","Reconhece abertamente com o gestor","Usa o episódio para aprender e muda o filtro com que analisa casos futuros"],
+    p:[ {D5:0,D8:0}, {D5:1,D8:1}, {D5:2,D8:2}, {D5:3,D8:3} ] },
+
+  // BLOCO 6 — CONSISTÊNCIA
+  { id:"Q26", e:"Você melhorou após feedback, mas sob pressão voltou ao padrão anterior.",
+    opts:["Considera que a pressão justifica o retorno","Percebe, mas aguarda o próximo feedback para tratar","Reconhece o padrão e retoma o compromisso sozinho","Retoma proativamente a conversa com o gestor e define novo plano"],
+    p:[ {D6:0,D8:0}, {D6:1,D8:1}, {D6:2,D8:2}, {D6:3,D8:3} ] },
+
+  { id:"Q27", e:"Este é o terceiro feedback sobre o mesmo comportamento.",
+    opts:["Compromete-se de novo — desta vez vai ser diferente","Acha que estão exagerando na cobrança","Reconhece que há algo estrutural a mudar, não só pontual","Define com o gestor metas observáveis e acompanhamento regular"],
+    p:[ {D6:0,D8:0}, {D6:1,D8:0}, {D6:2,D8:2}, {D6:3,D8:3} ] },
+
+  { id:"Q28", e:"Você se comprometeu com mudança comportamental, mas não manteve.",
+    opts:["Espera o próximo feedback para retomar","Comenta com colega que está difícil manter","Retoma sem esperar ser cobrado","Retoma, redefine metas e registra para acompanhar"],
+    p:[ {D6:0,D8:0}, {D6:1,D8:0}, {D6:2,D8:2}, {D6:3,D8:3} ] },
+
+  { id:"Q29", e:"Seu comportamento em reuniões melhorou, mas nas conversas informais ainda escorrega.",
+    opts:["Foca onde está sendo avaliado formalmente","Considera que informais não contam","Reconhece que o padrão informal também comunica maturidade","Trata o comportamento informal com o mesmo rigor do formal"],
+    p:[ {D6:0,D8:0}, {D6:1,D8:0}, {D6:2,D8:2}, {D6:3,D8:3} ] },
+
+  { id:"Q30", e:"Você mudou um comportamento por um mês. O gestor não mencionou mais.",
+    opts:["Assume que o tema foi superado e relaxa","Mantém por mais uma semana, depois para","Mantém — mudança comportamental não tem prazo de validade","Mantém e incorpora como novo padrão permanente"],
+    p:[ {D6:0,D8:0}, {D6:1,D8:0}, {D6:2,D8:2}, {D6:3,D8:3} ] },
+
+  // BLOCO 7 — MATURIDADE DE REFERÊNCIA
+  { id:"Q31", e:"Um colega mais novo te pede opinião sobre o gestor.",
+    opts:["Compartilha tudo — ele precisa saber como as coisas funcionam","Dá sua opinião honesta sobre o gestor","Acolhe, mas orienta que forme a própria opinião","Acolhe e sugere que leve dúvidas diretamente ao gestor"],
+    p:[ {D7:0,D2:0}, {D7:1,D2:0}, {D7:2,D2:2}, {D7:3,D2:3} ] },
+
+  { id:"Q32", e:"Você é o mais experiente e dois colegas entram em atrito aberto.",
+    opts:["Toma partido do que achar certo — tem mais experiência","Intervém com a posição técnica para encerrar","Sugere pausar e levar ao gestor no momento adequado","Media com neutralidade e facilita o alinhamento"],
+    p:[ {D7:0,D5:0}, {D7:1,D5:0}, {D7:2,D5:2}, {D7:3,D5:3} ] },
+
+  { id:"Q33", e:"Um profissional novo observa como você age nos bastidores.",
+    opts:["Nos bastidores é mais livre — age diferente","Tenta se policiar quando percebe que está sendo observado","Age da mesma forma que agiria com o gestor presente","Age assim sempre — consistência não depende de plateia"],
+    p:[ {D7:0,D6:0}, {D7:1,D6:0}, {D7:2,D6:2}, {D7:3,D6:3} ] },
+
+  { id:"Q34", e:"O time comenta negativamente sobre um colega ausente.",
+    opts:["Participa — é uma percepção coletiva válida","Ouve, mas não acrescenta nada","Muda o assunto ou defende o colega se for injusto","Encerra o tema e lembra que o colega não pode se defender"],
+    p:[ {D7:0,D2:0}, {D7:1,D2:1}, {D7:2,D2:2}, {D7:3,D2:3} ] },
+
+  { id:"Q35", e:"Você percebe que seu humor afeta o clima da equipe no dia a dia.",
+    opts:["Acha natural — todo mundo tem dias ruins","Tenta se controlar quando percebe que está pior","Reconhece e administra ativamente as reações","Trabalha o padrão antes de chegar ao ponto de afetar o time"],
+    p:[ {D7:0,D3:0}, {D7:1,D3:1}, {D7:2,D3:2}, {D7:3,D3:3} ] },
+
+  // BLOCO 8 — AUTOCONHECIMENTO
+  { id:"Q36", e:"Você está pleiteando promoção. Seu histórico recente tem episódios de conflito.",
+    opts:["O técnico compensa — são episódios pontuais","Espera esfriar antes de pleitear","Reconhece o descompasso e define metas comportamentais antes","Define metas, cria plano e pede acompanhamento do gestor"],
+    p:[ {D8:0,D6:0}, {D8:1,D6:0}, {D8:2,D6:2}, {D8:3,D6:3} ] },
+
+  { id:"Q37", e:"O gestor pergunta como você avalia seu próprio momento na empresa.",
+    opts:["Destaca os pontos fortes — é hora de mostrar valor","Fala dos pontos fortes e minimiza os fracos","Faz avaliação equilibrada incluindo o que precisa desenvolver","Apresenta análise honesta com plano de ação para os gaps"],
+    p:[ {D8:0,D7:0}, {D8:1,D7:0}, {D8:2,D7:2}, {D8:3,D7:3} ] },
+
+  { id:"Q38", e:"Você recebe elogios técnicos frequentes, mas feedbacks comportamentais recorrentes.",
+    opts:["Os elogios técnicos são mais relevantes para progressão","Considera que os comportamentais são exagero","Reconhece que o comportamento pode estar limitando o avanço","Trabalha os comportamentais com o mesmo empenho que a técnica"],
+    p:[ {D8:0,D6:0}, {D8:1,D6:0}, {D8:2,D6:2}, {D8:3,D6:3} ] },
+
+  { id:"Q39", e:"Você tende a ser mais cuidadoso quando sabe que está sendo observado.",
+    opts:["Considera normal — todo mundo faz isso","Não havia pensado nisso antes","Reconhece que a inconsistência é um ponto a trabalhar","Usa isso como alerta para alinhar conduta formal e informal"],
+    p:[ {D8:0,D6:0}, {D8:1,D6:0}, {D8:2,D6:2}, {D8:3,D6:3} ] },
+
+  { id:"Q40", e:"Você conhece seus gatilhos emocionais no trabalho.",
+    opts:["Conhece, mas considera parte da sua personalidade","Conhece alguns, mas não faz nada com isso","Conhece e trabalha para não deixar que controlem as reações","Conhece, tem estratégias prontas e revisa quando surgem novos"],
+    p:[ {D8:0,D3:0}, {D8:1,D3:1}, {D8:2,D3:2}, {D8:3,D3:3} ] },
+
+  // BLOCO 9 — SITUAÇÕES MISTAS
+  { id:"Q41", e:"Você cometeu um erro que afetou o cliente. O gestor ainda não sabe.",
+    opts:["Tenta corrigir sozinho — não precisa virar problema maior","Avisa o gestor brevemente e tenta resolver","Comunica imediatamente e propõe como corrigir","Comunica, propõe solução e aproveita para mapear o que falhou no processo"],
+    p:[ {D5:0,D8:0}, {D5:1,D8:1}, {D5:2,D8:2}, {D5:3,D8:3} ] },
+
+  { id:"Q42", e:"Um processo que você domina vai ser alterado sem te consultar.",
+    opts:["Espera — se precisarem da visão, vão perguntar","Comenta com colegas que deveria ter sido consultado","Solicita ao gestor espaço para contribuir com a transição","Prepara análise estruturada e propõe ao gestor formalmente"],
+    p:[ {D5:0,D4:0}, {D5:1,D4:0}, {D5:2,D4:2}, {D5:3,D4:3} ] },
+
+  { id:"Q43", e:"Você é mais crítico com o trabalho dos outros do que com o seu próprio.",
+    opts:["Tem mais experiência — a crítica é legítima","Percebe, mas não sabe bem como mudar","Reconhece o padrão e aplica o mesmo critério para si","Usa esse reconhecimento para revisar ativamente as próprias entregas"],
+    p:[ {D8:0,D7:0}, {D8:1,D7:0}, {D8:2,D7:2}, {D8:3,D7:3} ] },
+
+  { id:"Q44", e:"Você evita certos colegas porque o contato é desgastante.",
+    opts:["Mantém distância — preservar a energia é necessário","Reduz o contato sem oficializar","Reconhece e tenta trabalhar a relação — o ambiente é coletivo","Busca entender a raiz do desgaste e agir sobre o que depende de si"],
+    p:[ {D4:0,D3:0}, {D4:1,D3:0}, {D4:2,D3:2}, {D4:3,D3:3} ] },
+
+  { id:"Q45", e:"Você tem dificuldade em aceitar críticas de pessoas menos experientes.",
+    opts:["Considera natural — experiência conta para avaliar a crítica","Ouve, mas raramente muda por causa disso","Reconhece o viés e avalia o conteúdo, não a fonte","Usa as críticas como teste para calibrar seus próprios pontos cegos"],
+    p:[ {D8:0,D3:0}, {D8:1,D3:0}, {D8:2,D3:2}, {D8:3,D3:3} ] },
+
+  // BLOCO 10 — PRONTIDÃO SÊNIOR
+  { id:"Q46", e:"Você será avaliado para progressão nos próximos meses.",
+    opts:["A gestão deve te ver como você é — mantém o padrão atual","Melhora nos pontos mais visíveis","Avalia onde está e define ações concretas","Cria plano com metas, prazos e pede acompanhamento do gestor"],
+    p:[ {D8:0,D6:0}, {D8:1,D6:0}, {D8:2,D6:2}, {D8:3,D6:3} ] },
+
+  { id:"Q47", e:"O gestor pergunta o que você precisa desenvolver para o próximo nível.",
+    opts:["Foca nas competências técnicas — comportamentais são subjetivos","Lista os técnicos e menciona um comportamental superficialmente","Lista com clareza incluindo os comportamentais","Lista, priorizas e apresenta plano de desenvolvimento próprio"],
+    p:[ {D8:0,D7:0}, {D8:1,D7:0}, {D8:2,D7:2}, {D8:3,D7:3} ] },
+
+  { id:"Q48", e:"Um colega com menos técnica foi promovido antes de você.",
+    opts:["Considera injusto — técnica deveria pesar mais","Comenta com pares que o critério foi equivocado","Busca entender quais critérios foram considerados","Usa a análise para identificar o que desenvolver no próprio perfil"],
+    p:[ {D8:0,D5:0}, {D8:1,D5:0}, {D8:2,D5:2}, {D8:3,D5:3} ] },
+
+  { id:"Q49", e:"Você acredita que o ambiente ou a gestão limitaram seu desenvolvimento.",
+    opts:["As condições precisam mudar — não é justo ser avaliado assim","Fala disso com alguns colegas de confiança","Pode ser verdade, mas foca no que depende de si","Registra os fatores externos e define o que pode controlar"],
+    p:[ {D8:0,D6:0}, {D8:1,D6:0}, {D8:2,D6:2}, {D8:3,D6:3} ] },
+
+  { id:"Q50", e:"Ao refletir sobre sua trajetória recente, o que é mais preciso:",
+    opts:["Minha técnica já justifica o próximo passo — o restante é secundário","Tenho gaps, mas o momento ainda não é de agir","Tenho gaps reais e estou construindo um plano para endereçá-los","Tenho plano claro, acompanho o progresso e sei quando estarei pronto"],
+    p:[ {D8:0,D6:0}, {D8:1,D6:0}, {D8:2,D6:2}, {D8:3,D6:3} ] }
+];
+
+
+// ════════════════════════════════════════
+
+let estado = {
+  nome: "", cargo: "",
+  questoes: [],
+  indiceAtual: 0,
+  respostas: [],
+  timerGeral: null,
+  timerQuestao: null,
+  segundosGeral: 15 * 60,
+  segundosQuestao: 30,
+  encerrado: false,
+  avaliadoFirestore: null,
+  inicioSeg: null
+};
+
+// ── Login do avaliado ─────────────────────────────────────────
+async function loginAvaliado() {
+  const login = document.getElementById('av-login').value.trim();
+  const senha = document.getElementById('av-senha').value.trim();
+  const erroEl   = document.getElementById('av-erro');
+  const spinner  = document.getElementById('av-spinner');
+  const btnEntrar= document.getElementById('av-btn-entrar');
+
+  erroEl.classList.remove('visible');
+  erroEl.textContent = '';
+
+  if (!login || !senha) {
+    erroEl.textContent = 'Preencha login e senha para continuar.';
+    erroEl.classList.add('visible');
+    return;
+  }
+
+  // Mostrar spinner
+  spinner.classList.add('visible');
+  btnEntrar.disabled = true;
+  btnEntrar.style.opacity = '0.6';
+
+  let avaliado = null;
+
+  // Tentar validar via Firestore
+  if (window.validarCredencialFirestore) {
+    const result = await window.validarCredencialFirestore(login, senha);
+    if (result && result.erro === 'utilizada') {
+      mostrarErroLogin('Esta credencial já foi utilizada. Solicite um novo acesso ao seu gestor.');
+      return;
+    }
+    if (result && result.erro === 'expirada') {
+      mostrarErroLogin('Esta credencial expirou. Solicite um novo acesso ao seu gestor.');
+      return;
+    }
+    if (result && result.id) {
+      avaliado = result;
+    } else if (result === null) {
+      // Firebase indisponível — tentar fallback localStorage
+      avaliado = validarCredencialLocal(login, senha);
+    }
+  } else {
+    // Sem Firebase — usar localStorage
+    avaliado = validarCredencialLocal(login, senha);
+  }
+
+  if (!avaliado) {
+    mostrarErroLogin('Credencial não encontrada. Verifique os dados e tente novamente.');
+    return;
+  }
+
+  // Credencial válida — preencher nome/cargo e avançar
+  estado.avaliadoFirestore = avaliado;
+  // Pré-popular campos se vierem da credencial
+  if (avaliado.nome) document.getElementById('input-nome').value = avaliado.nome;
+  if (avaliado.cargo) document.getElementById('input-cargo').value = avaliado.cargo;
+
+  spinner.classList.remove('visible');
+  btnEntrar.disabled = false;
+  btnEntrar.style.opacity = '1';
+
+  mostrarTela('tela-inicio');
+}
+
+function mostrarErroLogin(msg) {
+  const erroEl  = document.getElementById('av-erro');
+  const spinner = document.getElementById('av-spinner');
+  const btn     = document.getElementById('av-btn-entrar');
+  erroEl.textContent = msg;
+  erroEl.classList.add('visible');
+  spinner.classList.remove('visible');
+  btn.disabled = false;
+  btn.style.opacity = '1';
+}
+
+function validarCredencialLocal(login, senha) {
+  try {
+    const avaliados = JSON.parse(localStorage.getItem('dho_avaliados') || '[]');
+    const av = avaliados.find(a => a.login === login && a.senha === senha);
+    if (!av) return null;
+    if (av.status === 'Utilizada') return { erro: 'utilizada' };
+    if (av.status === 'Expirada')  return { erro: 'expirada'  };
+    return av;
+  } catch { return null; }
+}
+
+// ════════════════════════════════════════
+// NAVEGAÇÃO DE TELAS
+// ════════════════════════════════════════
+
+function mostrarTela(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ════════════════════════════════════════
+// INICIAR AVALIAÇÃO
+// ════════════════════════════════════════
+
+function iniciarAvaliacao() {
+  const nome  = document.getElementById('input-nome').value.trim();
+  const cargo = document.getElementById('input-cargo').value.trim();
+
+  if (!nome) {
+    const inp = document.getElementById('input-nome');
+    inp.style.borderColor = 'var(--danger)';
+    inp.focus();
+    return;
+  }
+
+  // Atualizar com nome/cargo confirmados
+  if (estado.avaliadoFirestore) {
+    estado.avaliadoFirestore.nomeConfirmado = nome;
+    estado.avaliadoFirestore.cargoConfirmado = cargo;
+  }
+  estado.nome  = nome;
+  estado.cargo = cargo;
+  estado.questoes = embaralharAlternativas(embaralhar([...QUESTOES]));
+  estado.respostas = estado.questoes.map(q => ({ questao_id: q.id, alternativa: null }));
+  estado.indiceAtual = 0;
+  estado.encerrado = false;
+  estado.segundosGeral = 15 * 60;
+  estado.inicioSeg = Date.now();
+
+  mostrarTela('tela-avaliacao');
+  renderQuestao();
+  iniciarTimerGeral();
+}
+
+function embaralhar(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// Embaralha as 4 alternativas de cada questão (textos + pesos juntos),
+// garantindo que nenhuma posição seja sempre "a resposta madura".
+function embaralharAlternativas(questoes) {
+  return questoes.map(q => {
+    const idx = [0,1,2,3];
+    for (let i = 3; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [idx[i], idx[j]] = [idx[j], idx[i]];
+    }
+    return {
+      id: q.id,
+      e: q.e,
+      opts: idx.map(i => q.opts[i]),
+      p:    idx.map(i => q.p[i])
+    };
+  });
+}
+
+// ════════════════════════════════════════
+// RENDER QUESTÃO
+// ════════════════════════════════════════
+
+function renderQuestao() {
+  const q = estado.questoes[estado.indiceAtual];
+  const total = estado.questoes.length;
+  const idx = estado.indiceAtual;
+  const letras = ['A','B','C','D'];
+
+  document.getElementById('questao-label').textContent = `Questão ${idx + 1} de ${total}`;
+  const pct = Math.round((idx / total) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+
+  const botoesHtml = q.opts.map((txt, i) => `
+    <button class="alt-btn" id="btn-${i}" onclick="responder(${i})">
+      <span class="alt-letra">${letras[i]}</span>
+      <span>${txt}</span>
+    </button>`).join('');
+
+  const container = document.getElementById('questao-container');
+  container.innerHTML = `
+    <div class="questao-card">
+      <div class="timer-questao-wrap">
+        <div class="timer-questao-bar">
+          <div class="timer-questao-fill" id="tq-fill" style="width:100%"></div>
+        </div>
+        <span class="timer-questao-num" id="tq-num">30</span>
+      </div>
+      <p class="questao-enunciado">${q.e}</p>
+      <div class="alternativas">${botoesHtml}</div>
+    </div>
+  `;
+
+  iniciarTimerQuestao();
+}
+
+// ════════════════════════════════════════
+// TIMERS
+// ════════════════════════════════════════
+
+function iniciarTimerGeral() {
+  clearInterval(estado.timerGeral);
+  estado.timerGeral = setInterval(() => {
+    if (estado.encerrado) { clearInterval(estado.timerGeral); return; }
+    estado.segundosGeral--;
+    const m = Math.floor(estado.segundosGeral / 60);
+    const s = estado.segundosGeral % 60;
+    const el = document.getElementById('timer-geral');
+    const txt = document.getElementById('timer-geral-texto');
+    if (el && txt) {
+      txt.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+      if (estado.segundosGeral <= 120) el.classList.add('urgente');
+    }
+    if (estado.segundosGeral <= 0) {
+      clearInterval(estado.timerGeral);
+      clearInterval(estado.timerQuestao);
+      estado.encerrado = true;
+      mostrarTela('tela-encerrado');
+    }
+  }, 1000);
+}
+
+function iniciarTimerQuestao() {
+  clearInterval(estado.timerQuestao);
+  estado.segundosQuestao = 30;
+  estado.timerQuestao = setInterval(() => {
+    if (estado.encerrado) { clearInterval(estado.timerQuestao); return; }
+    estado.segundosQuestao--;
+    const pct = (estado.segundosQuestao / 30) * 100;
+    const fill = document.getElementById('tq-fill');
+    const num  = document.getElementById('tq-num');
+    if (fill && num) {
+      fill.style.width = pct + '%';
+      num.textContent = estado.segundosQuestao;
+      fill.className = 'timer-questao-fill' +
+        (estado.segundosQuestao <= 5 ? ' danger' : estado.segundosQuestao <= 12 ? ' warn' : '');
+      num.className = 'timer-questao-num' +
+        (estado.segundosQuestao <= 5 ? ' danger' : estado.segundosQuestao <= 12 ? ' warn' : '');
+    }
+    if (estado.segundosQuestao <= 0) {
+      clearInterval(estado.timerQuestao);
+      avancar(); // avança sem resposta
+    }
+  }, 1000);
+}
+
+// ════════════════════════════════════════
+// RESPONDER E AVANÇAR
+// ════════════════════════════════════════
+
+function responder(idx) {
+  clearInterval(estado.timerQuestao);
+  estado.respostas[estado.indiceAtual].alternativa = idx;
+  for (let i = 0; i < 4; i++) {
+    const btn = document.getElementById('btn-' + i);
+    if (!btn) continue;
+    if (i === idx) { btn.classList.add('selected'); }
+    btn.disabled = true;
+    if (i !== idx) btn.style.opacity = '0.4';
+  }
+  setTimeout(avancar, 380);
+}
+
+function avancar() {
+  estado.indiceAtual++;
+  if (estado.indiceAtual >= estado.questoes.length) {
+    clearInterval(estado.timerGeral);
+    clearInterval(estado.timerQuestao);
+    estado.encerrado = true;
+    mostrarResultado();
+  } else {
+    renderQuestao();
+  }
+}
+
+// ════════════════════════════════════════
+// CALCULAR E EXIBIR RESULTADO
+// ════════════════════════════════════════
+
+function mostrarResultado() {
+  const resultado = calcularResultado(estado.respostas, estado.questoes);
+  const pdi = gerarPDI(resultado);
+  renderResultado(resultado, pdi);
+  mostrarTela('tela-resultado');
+
+  // Salvar resultado no Firestore se disponível
+  if (window.salvarResultadoFirestore) {
+    const tempoSeg = estado.inicioSeg ? Math.round((Date.now() - estado.inicioSeg) / 1000) : 0;
+    const avaliado = estado.avaliadoFirestore || { id: null, nome: estado.nome, cargo: estado.cargo };
+    window.salvarResultadoFirestore(avaliado, resultado, pdi, estado.respostas, tempoSeg);
+    // Marcar credencial como utilizada
+    if (estado.avaliadoFirestore?.id && window.marcarCredencialUtilizada) {
+      window.marcarCredencialUtilizada(estado.avaliadoFirestore.id);
+    }
+  }
+}
+
+function calcularResultado(respostas, questoes) {
+  const soma = { D1:0,D2:0,D3:0,D4:0,D5:0,D6:0,D7:0,D8:0 };
+  const maximo = { D1:0,D2:0,D3:0,D4:0,D5:0,D6:0,D7:0,D8:0 };
+  const naoRespondidas = [];
+  const mapa = {};
+  questoes.forEach(q => { mapa[q.id] = q; });
+
+  respostas.forEach(({ questao_id, alternativa }) => {
+    const q = mapa[questao_id];
+    if (!q) return;
+    // Máximo possível = última alternativa (índice 3, peso 3 em cada dimensão)
+    const maxDim = {};
+    q.p.forEach(pesos => {
+      Object.entries(pesos).forEach(([d,v]) => {
+        maxDim[d] = Math.max(maxDim[d]||0, v);
+      });
+    });
+    Object.entries(maxDim).forEach(([d,v]) => { maximo[d] = (maximo[d]||0) + v; });
+    if (alternativa === null || alternativa === undefined) { naoRespondidas.push(questao_id); return; }
+    Object.entries(q.p[alternativa]).forEach(([d,v]) => { soma[d] = (soma[d]||0) + v; });
+  });
+
+  const percentual = {};
+  Object.keys(DIMENSOES).forEach(d => {
+    percentual[d] = Math.round((soma[d] / Math.max(maximo[d]||1, 1)) * 100);
+  });
+
+  const niveis = {};
+  Object.keys(DIMENSOES).forEach(d => {
+    niveis[d] = percentual[d] >= 75 ? 'Consolidado' : percentual[d] >= 45 ? 'Em desenvolvimento' : 'Iniciante';
+  });
+
+  const media = Math.round(Object.values(percentual).reduce((a,b)=>a+b,0) / 8);
+  const perfil = media >= 72 ? 'Sênior' : media >= 45 ? 'Pleno' : 'Júnior';
+
+  const ranking = Object.keys(DIMENSOES).map(d=>({d, v:percentual[d]})).sort((a,b)=>b.v-a.v);
+
+  return { soma, maximo, percentual, niveis, media, perfil,
+    fortes: ranking.slice(0,3).map(r=>r.d),
+    atencao: ranking.slice(-3).reverse().map(r=>r.d),
+    naoRespondidas };
+}
+
+function gerarPDI(res) {
+  const frases = {
+    'Sênior': 'Você está construindo uma trajetória consistente. O próximo passo está em sustentar e ampliar o que já funciona.',
+    'Pleno': 'Você tem uma base sólida. Os pontos de atenção identificados são oportunidades concretas de avanço.',
+    'Júnior': 'Toda trajetória começa com autoconhecimento. Reconhecer onde está é o primeiro passo real para chegar onde quer.'
+  };
+  return {
+    perfil: res.perfil,
+    media: res.media,
+    fortes: res.fortes.map(d => ({ dim:d, label:DIMENSOES[d].label, pct:res.percentual[d], nivel:res.niveis[d] })),
+    atencao: res.atencao.map(d => ({ dim:d, label:DIMENSOES[d].label, pct:res.percentual[d], nivel:res.niveis[d], acoes:ACOES_PDI[d] })),
+    prazo: res.media < 45 ? 90 : 60,
+    frase: frases[res.perfil],
+    radarLabels: Object.values(DIMENSOES).map(d=>d.label),
+    radarValues: Object.keys(DIMENSOES).map(d=>res.percentual[d])
+  };
+}
+
+// ════════════════════════════════════════
+// RENDER RESULTADO
+// ════════════════════════════════════════
+
+function renderResultado(res, pdi) {
+  // Perfil destaque
+  document.getElementById('perfil-destaque-wrap').innerHTML = `
+    <div class="perfil-destaque">
+      <div class="perfil-label">Perfil identificado</div>
+      <div class="perfil-nome">${pdi.perfil}</div>
+      <div class="perfil-score">${pdi.media}% de maturidade média · ${res.naoRespondidas.length} questão(ões) sem resposta</div>
+    </div>`;
+
+  // Radar
+  setTimeout(() => desenharRadar(pdi.radarLabels, pdi.radarValues), 100);
+
+  // Dimensões
+  const dimLista = document.getElementById('dim-lista');
+  dimLista.innerHTML = Object.keys(DIMENSOES).map(d => {
+    const pct = res.percentual[d];
+    const nivel = res.niveis[d];
+    const cor = nivel === 'Consolidado' ? '#1A6B45' : nivel === 'Em desenvolvimento' ? '#B8660A' : '#C0392B';
+    const cls = nivel === 'Consolidado' ? 'nivel-consolidado' : nivel === 'Em desenvolvimento' ? 'nivel-desenvolvimento' : 'nivel-iniciante';
+    return `
+      <div class="dim-item">
+        <div class="dim-row">
+          <span class="dim-nome">${DIMENSOES[d].label}</span>
+          <span class="dim-nivel ${cls}">${nivel}</span>
+        </div>
+        <div class="dim-bar-wrap">
+          <div class="dim-bar-fill" style="width:${pct}%;background:${cor}"></div>
+        </div>
+      </div>`;
+  }).join('');
+
+  // PDI
+  const pdiEl = document.getElementById('pdi-conteudo');
+  pdiEl.innerHTML = `
+    <div class="pdi-section">
+      <div class="pdi-titulo">✦ Pontos já consolidados</div>
+      ${pdi.fortes.map(f => `
+        <div class="pdi-item pdi-item-forte">
+          <div class="pdi-item-header">
+            <span class="pdi-item-label">${f.label}</span>
+            <span class="pdi-item-pct">${f.pct}%</span>
+          </div>
+        </div>`).join('')}
+    </div>
+    <div class="pdi-section">
+      <div class="pdi-titulo">→ Pontos de desenvolvimento</div>
+      ${pdi.atencao.map(a => `
+        <div class="pdi-item pdi-item-atencao">
+          <div class="pdi-item-header">
+            <span class="pdi-item-label">${a.label}</span>
+            <span class="pdi-item-pct">${a.pct}%</span>
+          </div>
+          <div class="pdi-acoes">
+            ${a.acoes.map(ac => `<div class="pdi-acao">${ac}</div>`).join('')}
+          </div>
+        </div>`).join('')}
+    </div>`;
+
+  document.getElementById('prazo-wrap').innerHTML =
+    `<span class="prazo-badge">Reavaliação sugerida em ${pdi.prazo} dias</span>`;
+
+  document.getElementById('frase-wrap').innerHTML =
+    `<div class="frase-encerramento">"${pdi.frase}"</div>`;
+}
+
+function desenharRadar(labels, values) {
+  const canvas = document.getElementById('radarChart');
+  if (!canvas || !window.Chart) return;
+  new Chart(canvas, {
+    type: 'radar',
+    data: {
+      labels: labels,
+      datasets: [{
+        data: values,
+        backgroundColor: 'rgba(31,58,95,0.12)',
+        borderColor: 'rgba(31,58,95,0.8)',
+        borderWidth: 2,
+        pointBackgroundColor: 'rgba(31,58,95,0.9)',
+        pointRadius: 4,
+        pointHoverRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        r: {
+          min: 0, max: 100,
+          ticks: { display: false, stepSize: 25 },
+          grid: { color: 'rgba(0,0,0,0.07)' },
+          angleLines: { color: 'rgba(0,0,0,0.07)' },
+          pointLabels: {
+            font: { size: 11, family: 'Inter, sans-serif' },
+            color: '#6B6760'
+          }
+        }
+      }
+    }
+  });
+}
+
+</script>
+</body>
+</html>
